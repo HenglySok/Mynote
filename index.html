@@ -3,15 +3,8 @@
 
 <head>
     <meta charset="utf-8">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Ma+Shan+Zheng&display=swap"
-        media="print" onload="this.media='all'"><noscript>
-        <link rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Ma+Shan+Zheng&display=swap">
-    </noscript>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Inkpad</title>
+    <title>My Note</title>
     <style>
         :root {
             box-sizing: border-box;
@@ -91,16 +84,6 @@
         select {
             font: inherit;
             color: inherit
-        }
-
-        html,
-        body {
-            overscroll-behavior: none
-        }
-
-        body {
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation
         }
 
         button {
@@ -355,9 +338,6 @@
             color: var(--text);
             padding: 22px;
             width: min(390px, 92vw);
-            max-height: 88vh;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
             box-shadow: var(--sh)
         }
 
@@ -618,8 +598,7 @@
 
         .pg {
             margin: 0 auto 20px;
-            width: fit-content;
-            position: relative
+            width: fit-content
         }
 
         .pg canvas {
@@ -632,16 +611,6 @@
 
         .pg canvas.sc {
             touch-action: pan-x pan-y pinch-zoom
-        }
-
-        .pg canvas.ink-live {
-            position: absolute;
-            left: 0;
-            top: 0;
-            z-index: 2;
-            pointer-events: none;
-            box-shadow: none;
-            background: transparent
         }
 
         @media (max-width:720px) {
@@ -851,23 +820,6 @@
             border-top: 1px solid var(--line)
         }
 
-        #hv {
-            position: fixed;
-            left: 0;
-            top: 0;
-            pointer-events: none;
-            z-index: 40;
-            border-radius: 50%;
-            border: 1.5px solid rgba(47, 123, 246, .95);
-            background: rgba(47, 123, 246, .10);
-            box-shadow: 0 0 0 1px rgba(255, 255, 255, .7)
-        }
-
-        .pg canvas {
-            -webkit-touch-callout: none;
-            -webkit-user-select: none
-        }
-
         @media (prefers-reduced-motion:reduce) {
             * {
                 transition: none !important
@@ -909,7 +861,6 @@
             list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
             restore: '<path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/>', edit: '<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7.4 18.6l-4 1 1-4z"/>', open: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
         };
-        Object.assign(IC, { atx: '<path d="M3 7V4h12v3M9 4v9"/><path d="m13 21 1-4 6-6 3 3-6 6z"/>', wand: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>', swap: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>' });
         const ic = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
         const uid = () => Math.random().toString(36).slice(2, 10), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
         const el = h => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild };
@@ -925,7 +876,7 @@
         /* storage */
         let db = null, mem = new Map(), storageOK = true;
         const openDB = () => new Promise(r => { try { const q = indexedDB.open("inkpad", 3); q.onupgradeneeded = () => { const D = q.result; for (const n of ["docs", "blobs", "outbox", "meta"]) if (!D.objectStoreNames.contains(n)) D.createObjectStore(n, { keyPath: "id" }) }; q.onsuccess = () => { db = q.result; r() }; q.onerror = () => { storageOK = false; r() } } catch (e) { storageOK = false; r() } });
-        const tx = (m, f) => new Promise((res, rej) => { const t = db.transaction("docs", m, m === "readwrite" ? { durability: "relaxed" } : undefined), q = f(t.objectStore("docs")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error) });
+        const tx = (m, f) => new Promise((res, rej) => { const t = db.transaction("docs", m), q = f(t.objectStore("docs")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error) });
         /*MIG-START*/
         const DOC_V = 3;
         function migrateDoc(d) {
@@ -1018,7 +969,7 @@
             $("#sb")?.remove(); if (!SEL) return; const b = el(`<div id="sb" class="pop" style="width:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center"></div>`);
             const add = (i, l, f) => { const x = el(`<button title="${l}" aria-label="${l}">${ic(i, 18)}</button>`); x.onclick = f; b.append(x) }; add("copy", "Duplicate", selDup); add("trash", "Delete", selDel);
             const ss = selStrokes(), imgs = ss.filter(s => s.tool === "image"); if (ss.some(s => s.tool !== "image")) INKS.slice(0, 6).forEach(c => { const d = el(`<span class="dot" style="background:${c}" tabindex="0" aria-label="Recolor ${c}"></span>`); d.onclick = () => selColor(c); b.append(d) });
-            if (ss.length === 1 && ss[0].rec && (doc.audio || []).some(a => a.id === ss[0].rec.id)) add("play", "Play audio from here", () => playFrom(ss[0].rec)); if (RG.s && ss.some(x => x.tool !== "text" && x.tool !== "image")) { add("type", "Convert handwriting to text", () => convertInk("text")); add("sigma", "Convert handwriting to math", () => convertInk("math")); add("wand", "Beautify handwriting (English and Chinese)", () => beautifyInk(selStrokes(), SEL.page, false)) } else if (S.inp.fastEngine && ss.some(x => x.tool !== "text" && x.tool !== "image")) { add("type", "Convert handwriting to text (fast)", () => beautifyInk(selStrokes(), SEL.page, false, "sans")); add("wand", "Beautify handwriting (English and Chinese)", () => beautifyInk(selStrokes(), SEL.page, false)) } if (ss.length === 1 && ss[0].tool === "text" && ss[0].latex !== undefined) add("sigma", "Edit equation", () => eqDlg({ latex: ss[0].latex, ok: l => selSet(() => ({ text: latexToUnicode(l), latex: l }), false) })); add("up", "Bring to front", () => selOrder(true)); add("down", "Send to back", () => selOrder(false)); const allL = ss.every(s => s.locked); add(allL ? "lock" : "unlock", allL ? "Unlock" : "Lock", () => selSet(() => ({ locked: !allL }), false, true));
+            if (ss.length === 1 && ss[0].rec && (doc.audio || []).some(a => a.id === ss[0].rec.id)) add("play", "Play audio from here", () => playFrom(ss[0].rec)); if (RG.s && ss.some(x => x.tool !== "text" && x.tool !== "image")) { add("type", "Convert handwriting to text", () => convertInk("text")); add("sigma", "Convert handwriting to math", () => convertInk("math")) } if (ss.length === 1 && ss[0].tool === "text" && ss[0].latex !== undefined) add("sigma", "Edit equation", () => eqDlg({ latex: ss[0].latex, ok: l => selSet(() => ({ text: latexToUnicode(l), latex: l }), false) })); add("up", "Bring to front", () => selOrder(true)); add("down", "Send to back", () => selOrder(false)); const allL = ss.every(s => s.locked); add(allL ? "lock" : "unlock", allL ? "Unlock" : "Lock", () => selSet(() => ({ locked: !allL }), false, true));
             if (imgs.length) {
                 add("restore", "Rotate 90°", () => selSet(s => ({ rot: (s.rot || 0) + Math.PI / 2 }), true)); add("fliph", "Flip horizontally", () => selSet(s => ({ flipX: !s.flipX }), true)); add("flipv", "Flip vertically", () => selSet(s => ({ flipY: !s.flipY }), true)); if (imgs.length === 1 && ss.length === 1) add("crop", "Crop", () => cropDialog(imgs[0]));
                 const o = el(`<input type="range" min=".1" max="1" step=".05" value="${imgs[0].opacity ?? 1}" aria-label="Opacity" style="width:90px">`); let old = null; o.oninput = () => { if (!old) { old = {}; imgs.forEach(s => old[s.id] = s.opacity ?? 1) } imgs.forEach(s => s.opacity = +o.value); redrawAll() }; o.onchange = () => { if (old) { push({ t: "edm", page: SEL.page.id, list: imgs.map(s => ({ id: s.id, old: { opacity: old[s.id] }, nw: { opacity: +o.value } })) }); old = null } }; b.append(o)
@@ -1031,7 +982,7 @@
             const reg = (n, ir) => { const o = []; for (let i = 0; i < n * (ir ? 2 : 1); i++) { const a = -Math.PI / 2 + i * Math.PI / (ir ? n : n / 2), q = ir && i % 2 ? ir : 1; o.push([mx + rx * q * Math.cos(a), my + ry * q * Math.sin(a)]) } return o };
             return k === "tri" ? [[mx, t], [r, b], [l, b]] : k === "diamond" ? [[mx, t], [r, my], [mx, b], [l, my]] : k === "pentagon" ? reg(5) : reg(5, .42)
         }
-        const MC = document.createElement("canvas").getContext("2d"), FONTS = { sans: 'system-ui,"Noto Sans Khmer","Noto Sans SC",sans-serif', serif: 'Georgia,"Noto Serif Khmer",serif', mono: 'ui-monospace,Menlo,monospace', hand: '"Caveat","Bradley Hand","Segoe Script","Ma Shan Zheng","Kaiti SC","STKaiti","KaiTi",cursive' }; let TE = null;
+        const MC = document.createElement("canvas").getContext("2d"), FONTS = { sans: 'system-ui,"Noto Sans Khmer","Noto Sans SC",sans-serif', serif: 'Georgia,"Noto Serif Khmer",serif', mono: 'ui-monospace,Menlo,monospace', hand: '"Bradley Hand","Segoe Script",cursive' }; let TE = null;
         const fontOf = s => `${s.italic ? "italic " : ""}${s.bold ? "700 " : ""}${s.size}px ${FONTS[s.font] || FONTS.sans}`;
         function wrapLines(s) { MC.font = fontOf(s); const out = []; for (const para of s.text.split("\n")) { if (!para) { out.push(""); continue } const sp = para.includes(" "), tk = sp ? para.split(" ") : [...para], j = sp ? " " : ""; let ln = ""; for (const t of tk) { const tr = ln ? ln + j + t : t; if (ln && MC.measureText(tr).width > s.w) { out.push(ln); ln = t } else ln = tr } out.push(ln) } return out }
         const textH = s => Math.max(1, wrapLines(s).length) * s.size * 1.3;
@@ -1051,12 +1002,12 @@
         function hitObj(pg, p) { for (let i = pg.strokes.length - 1; i >= 0; i--) { const s = pg.strokes[i]; if (s.tool === "text") { if (p[0] >= s.x - 4 && p[0] <= s.x + s.w + 4 && p[1] >= s.y - 4 && p[1] <= s.y + textH(s) + 4) return s } else if (s.tool === "image") { if (pip(p[0], p[1], s.pts)) return s } else if (s.pts.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 10 + s.size)) return s } return null }
         function closeText() { if (TE) TE.commit() }
         function editText(page, s, isNew, cv) {
-            closeText(); if (S.inp.live) s.w = Math.max(s.w, Math.min(PW - s.x - 10, 380)); const old = tsnap(s); s.editing = true; if (isNew) page.strokes.push(s); redrawAll();
+            closeText(); const old = tsnap(s); s.editing = true; if (isNew) page.strokes.push(s); redrawAll();
             const r = cv.getBoundingClientRect(), top = r.top + s.y * zoom, d = el(`<div id="te" style="position:fixed;z-index:30;left:${r.left + s.x * zoom}px;top:${top}px"></div>`),
                 bar = el(`<div class="pop" style="position:absolute;left:0;transform:none;width:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:6px;${top < 110 ? "top:100%;margin-top:6px" : "top:auto;bottom:100%;margin-bottom:6px"}"></div>`),
                 fs = el(`<select aria-label="Font">${Object.keys(FONTS).map(k => `<option value="${k}">${k}</option>`).join("")}</select>`), sz = el(`<input type="number" min="8" max="120" value="${Math.round(s.size)}" style="width:58px" aria-label="Font size">`),
                 col = el(`<input type="color" value="${s.color}" style="width:30px;height:30px;padding:0" aria-label="Text color">`),
-                ta = el(`<textarea rows="${S.inp.live ? 3 : 1}" aria-label="Text" ${S.inp.live ? `placeholder="Write here with your Pencil" autocomplete="off" autocorrect="off" spellcheck="false"` : ""} ${{ zh: "lang=\"zh-Hans\"", zht: "lang=\"zh-Hant\"", en: "lang=\"en\"" }[S.inp.lang] || ""} style="display:block;width:${s.w * zoom}px;padding:0;margin:0;border:1.5px dashed var(--acc);background:${doc.paper};outline:none;resize:none;overflow:hidden;line-height:1.3;white-space:pre-wrap;word-break:break-word;box-sizing:content-box;-webkit-user-select:text;user-select:text"></textarea>`);
+                ta = el(`<textarea rows="1" aria-label="Text" style="display:block;width:${s.w * zoom}px;padding:0;margin:0;border:1.5px dashed var(--acc);background:${doc.paper};outline:none;resize:none;overflow:hidden;line-height:1.3;white-space:pre-wrap;word-break:break-word;box-sizing:content-box;-webkit-user-select:text;user-select:text"></textarea>`);
             fs.value = s.font; ta.value = s.text;
             const sync = () => { s.font = fs.value; s.size = Math.max(8, Math.min(120, +sz.value || s.size)); s.color = col.value; s.text = ta.value; Object.assign(ta.style, { fontFamily: FONTS[s.font], fontSize: s.size * zoom + "px", fontWeight: s.bold ? 700 : 400, fontStyle: s.italic ? "italic" : "normal", textDecoration: s.underline ? "underline" : "none", textAlign: s.align, color: s.color }); ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px" };
             const tg = (h, k) => { const b = el(`<button style="min-width:30px;justify-content:center" class="${s[k] ? "on" : ""}" aria-label="${k}">${h}</button>`); b.onclick = () => { s[k] = !s[k]; b.classList.toggle("on", s[k]); sync() }; return b };
@@ -1082,7 +1033,7 @@
             if (!im) { c.fillStyle = "rgba(128,128,128,.18)"; c.fillRect(-s.w / 2, -s.h / 2, s.w, s.h) } else { const k = s.crop || { x: 0, y: 0, w: 1, h: 1 }, W = im.naturalWidth, H = im.naturalHeight; c.drawImage(im, k.x * W, k.y * H, k.w * W, k.h * H, -s.w / 2, -s.h / 2, s.w, s.h) } c.restore()
         }
         function mkImage(rec, pt, H = PH) { let w = Math.min(rec.nw, 420), h = w * rec.nh / rec.nw; if (h > 600) { h = 600; w = h * rec.nw / rec.nh } const s = { id: uid(), tool: "image", bid: rec.id, nw: rec.nw, nh: rec.nh, cx: Math.max(w / 2, Math.min(PW - w / 2, pt[0])), cy: Math.max(h / 2, Math.min(H - h / 2, pt[1])), w, h, rot: 0, opacity: 1, flipX: false, flipY: false, locked: false, crop: { x: 0, y: 0, w: 1, h: 1 }, pts: [] }; imageFix(s); return s }
-        function defPt() { const cvs = $$("#desk canvas:not(.ink-live)"), c = cvs[curPage], dk = $("#desk").getBoundingClientRect(), r = c.getBoundingClientRect(); return [PW / 2, Math.max(150, Math.min(pgH(doc.pages[curPage]) - 150, ((dk.top + dk.height / 2) - r.top) / zoom))] }
+        function defPt() { const cvs = $$("#desk canvas"), c = cvs[curPage], dk = $("#desk").getBoundingClientRect(), r = c.getBoundingClientRect(); return [PW / 2, Math.max(150, Math.min(pgH(doc.pages[curPage]) - 150, ((dk.top + dk.height / 2) - r.top) / zoom))] }
         async function addImages(files, pt) {
             if (!doc) return; const pg = doc.pages[curPage], objs = [], base = pt || defPt();
             for (const f of files) {
@@ -1135,16 +1086,14 @@
         function drawStroke(c, s) {
             if (s.tool === "image") { drawImage(c, s); return } if (s.tool === "text") { drawText(c, s); return } if (s.tool === "shape") { drawShape(c, s); return } const p = s.pts; if (!p.length) return; c.save(); c.lineCap = c.lineJoin = "round"; c.strokeStyle = c.fillStyle = s.color;
             if (s.tool === "hl") { c.globalAlpha = s.alpha ?? .35; c.globalCompositeOperation = "multiply"; c.lineWidth = s.size * 4; c.beginPath(); c.moveTo(p[0][0], p[0][1]); p.forEach(q => c.lineTo(q[0], q[1])); if (p.length === 1) c.lineTo(p[0][0] + .01, p[0][1]); c.stroke(); c.restore(); return }
-            if (s.style === "pencil" && s.tl && tiltInk(c, s)) { c.restore(); return }
             if (s.style === "pencil") { const av = p.reduce((a, q) => a + q[2], 0) / p.length; c.lineWidth = s.size * (.8 + av * .5); c.globalAlpha = .5 + av * .45; c.beginPath(); c.moveTo(p[0][0], p[0][1]); p.forEach(q => c.lineTo(q[0], q[1])); if (p.length === 1) c.lineTo(p[0][0] + .01, p[0][1]); c.stroke(); c.globalAlpha *= .3; c.lineWidth *= 1.9; c.stroke(); c.restore(); return }
             const st = s.style || "fountain", w = q => st === "ball" ? s.size : st === "brush" ? s.size * (.25 + (q ?? .5) * 2) : s.size * (.45 + (q ?? .5) * 1.1);
             if (p.length === 1) { c.beginPath(); c.arc(p[0][0], p[0][1], w(p[0][2]) / 2, 0, 6.3); c.fill(); c.restore(); return }
-            if (st === "ball") { c.lineWidth = s.size; c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) } c.lineTo(p[p.length - 1][0], p[p.length - 1][1]); c.stroke(); c.restore(); return }
             for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], m0 = i > 1 ? [(p[i - 2][0] + a[0]) / 2, (p[i - 2][1] + a[1]) / 2] : a, m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; c.lineWidth = w((a[2] + b[2]) / 2); c.beginPath(); c.moveTo(m0[0], m0[1]); c.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); c.stroke() } c.restore()
         }
         const pgH = pg => pg.h || PH;
         function renderPage(cv, d, pg, live) { const c = cv.getContext("2d"); c.setTransform(cv.width / PW, 0, 0, cv.height / pgH(pg), 0, 0); if (pg.bg && pg.bg.k === "pdf") pdfBackdrop(c, pg, cv); else drawBg(c, d.paper, d.tpl); pg.strokes.forEach(s => { if (REPLAY && cv.dataset.ed && s.rec && s.rec.id === REPLAY.id && s.rec.t > REPLAY.t) return; drawStroke(c, s) }); if (live) drawStroke(c, live); if (cv.dataset.ed) overlay(c, pg); return c }
-        const dpr = () => { let d = Math.min(devicePixelRatio || 1, 2); try { const n = Math.max(1, (doc && doc.pages && doc.pages.length) || 1), z = Math.max(.4, zoom || 1); d = Math.min(d, Math.sqrt(36e6 / (PW * PH * z * z * n))) } catch (e) { } return Math.max(1, d) };
+        const dpr = () => Math.min(devicePixelRatio || 1, 3);
         function thumb(d, pg, w) { const cv = document.createElement("canvas"); cv.width = w * dpr(); cv.height = Math.round(w * pgH(pg) / PW * dpr()); cv.style.width = w + "px"; cv.style.height = Math.round(w * pgH(pg) / PW) + "px"; renderPage(cv, d, pg); return cv }
         /* menus */
         let menuEl = null; const closeMenu = () => { menuEl && menuEl.remove(); menuEl = null };
@@ -1446,7 +1395,7 @@
             return seq(null).replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").trim()
         }
         async function selPNG(ss) {
-            const b = sbox(ss), pad = 16, x = b[0] - pad, y = b[1] - pad, w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad, k = Math.min(2, 900 / Math.max(w, h)), cv = document.createElement("canvas"), lum = c => { const n = parseInt((c || "#000").slice(1), 16); return (n >> 16) * .3 + ((n >> 8) & 255) * .6 + (n & 255) * .1 };
+            const b = sbox(ss), pad = 16, x = b[0] - pad, y = b[1] - pad, w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad, k = Math.min(3, 1400 / Math.max(w, h)), cv = document.createElement("canvas"), lum = c => { const n = parseInt((c || "#000").slice(1), 16); return (n >> 16) * .3 + ((n >> 8) & 255) * .6 + (n & 255) * .1 };
             cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k)); const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, -x * k, -y * k);
             ss.forEach(s => drawStroke(c, s.tool !== "hl" && lum(s.color) > 200 ? { ...s, color: "#000" } : s)); return { blob: await new Promise(r => cv.toBlob(r, "image/png")), box: b }
         }
@@ -1568,8 +1517,8 @@
             if (pg.bg && pg.bg.k === "pdf") { pg._vis = true; pdfBackdrop(c, pg, { width: Math.min(1500, PW * sx * d), dataset: { ed: 1 } }) } else drawBg(c, doc.paper, doc.tpl);
             pg.strokes.forEach(s => drawStroke(c, s)); if (live) drawStroke(c, live); c.restore(); c.strokeStyle = "rgba(47,123,246,.35)"; c.lineWidth = 1; c.beginPath(); c.moveTo(0, ZW.ch * .66); c.lineTo(ZW.cw, ZW.ch * .66); c.stroke(); return c
         }
-        function zwDraw() { if (!ZW.on) return; zwClamp(); zwRender(); const cv = $$("#desk canvas:not(.ink-live)")[ZW.pi]; if (cv) renderPage(cv, doc, ZW.page) }
-        function zwEnsure() { const D = $("#desk"), cv = $$("#desk canvas:not(.ink-live)")[ZW.pi]; if (!D || !cv) return; const dr = D.getBoundingClientRect(), cr = cv.getBoundingClientRect(), top = cr.top - dr.top + D.scrollTop + ZW.y * zoom, vis = D.clientHeight - (ZW.ch + 60); if (top < D.scrollTop + 10 || top + ZW.h * zoom > D.scrollTop + Math.max(120, vis)) D.scrollTop = Math.max(0, top - 50) }
+        function zwDraw() { if (!ZW.on) return; zwClamp(); zwRender(); const cv = $$("#desk canvas")[ZW.pi]; if (cv) renderPage(cv, doc, ZW.page) }
+        function zwEnsure() { const D = $("#desk"), cv = $$("#desk canvas")[ZW.pi]; if (!D || !cv) return; const dr = D.getBoundingClientRect(), cr = cv.getBoundingClientRect(), top = cr.top - dr.top + D.scrollTop + ZW.y * zoom, vis = D.clientHeight - (ZW.ch + 60); if (top < D.scrollTop + 10 || top + ZW.h * zoom > D.scrollTop + Math.max(120, vis)) D.scrollTop = Math.max(0, top - 50) }
         function zwMove(f) { f(); zwDraw(); zwEnsure() }
         function zwSetW(w) { ZW.w = w; zwDraw() }
         function zwNewLine() { const y0 = ZW.y; zwMove(() => { ZW.x = ZW.x0; ZW.y += ZW.h * .85 }); zwClamp(); if (ZW.y <= y0 + 1) { const t = toast("End of the page. Add a page to keep writing."); setTimeout(() => t.remove(), 2500) } }
@@ -1582,7 +1531,7 @@
         function zwToggle() { if (ZW.on) zwClose(); else zwOpen(); if (doc) buildTools() }
         function zwOpen() {
             if (!doc) return; const pg = doc.pages[curPage], W = Math.max(320, innerWidth || 1024), H = Math.max(220, Math.min(420, Math.round((innerHeight || 768) * .38))), tb = 46, cv = document.createElement("canvas"), panel = el(`<div id="zw" role="region" aria-label="Handwriting focus"><div class="zwb"></div></div>`);
-            Object.assign(ZW, { on: true, page: pg, pi: curPage, cw: W, ch: H - tb, cv }); const cs = $$("#desk canvas:not(.ink-live)")[curPage], dk = $("#desk").getBoundingClientRect(), cr = cs.getBoundingClientRect();
+            Object.assign(ZW, { on: true, page: pg, pi: curPage, cw: W, ch: H - tb, cv }); const cs = $$("#desk canvas")[curPage], dk = $("#desk").getBoundingClientRect(), cr = cs.getBoundingClientRect();
             ZW.w = 300; ZW.x = ZW.x0 = 40; ZW.y = Math.max(20, (Math.max(dk.top, cr.top) - cr.top) / zoom + 50);
             cv.width = Math.round(W * dpr()); cv.height = Math.round((H - tb) * dpr()); cv.style.width = W + "px"; cv.style.height = (H - tb) + "px"; cv.className = "zwc"; cv._k = ZW.k; cv._render = zwRender; cv._commit = zwCommit;
             const bar = $(".zwb", panel), ib = (i, l, f) => { const b = el(`<button type="button" title="${l}" aria-label="${l}">${ic(i, 20)}</button>`); b.onclick = f; return b };
@@ -1758,7 +1707,7 @@
             const d = { id: uid(), title: $("#nt").value.trim() || "Untitled notebook", tpl: $("#ntp").value, paper: newPaper, created: Date.now(), modified: Date.now(), v: 3, folder: L.nav === "docs" && !L.q ? L.folder : null, ...(newCover ? { cover: newCover } : {}), pages: Array.from({ length: n }, () => ({ id: uid(), strokes: [] })) }; await putDoc(d); openDoc(d)
         };
         /* editor state */
-        const S = { tool: "pen", pen: { style: "fountain", size: 2.2, color: INKS[1] }, pencil: { size: 1.6, color: INKS[0] }, shape: { kind: "line", size: 2, color: INKS[0], snap: true }, text: { size: 20, font: "sans", color: INKS[0] }, hl: { size: 4, color: HLS[0], alpha: .35 }, er: { size: 14, mode: "part" }, laser: { color: "#ef4444" }, inp: { auto: true, stylusOnly: false, fingerDraw: true, fingerNav: true, pressure: true, curve: 1, scribble: true, tilt: true, hover: true, tapUndo: true, pencilFirst: false, smooth: true, autoBeautify: false, autoText: false, fastEngine: false, lang: "auto", live: false } }; try { Object.assign(S.inp, JSON.parse(localStorage.getItem("inkpad-inp") || "{}")) } catch (e) { }
+        const S = { tool: "pen", pen: { style: "fountain", size: 2.2, color: INKS[1] }, pencil: { size: 1.6, color: INKS[0] }, shape: { kind: "line", size: 2, color: INKS[0], snap: true }, text: { size: 20, font: "sans", color: INKS[0] }, hl: { size: 4, color: HLS[0], alpha: .35 }, er: { size: 14 }, laser: { color: "#ef4444" }, inp: { auto: true, stylusOnly: false, fingerDraw: true, fingerNav: true, pressure: true, curve: 1 } }; try { Object.assign(S.inp, JSON.parse(localStorage.getItem("inkpad-inp") || "{}")) } catch (e) { }
         let zoom = 1, manual = false, undo = [], redo = [], saveT = 0, statusEl, curPage = 0, popOpen = false, thT = 0;
         function openDoc(d, pi) {
             doc = d; undo = []; redo = []; curPage = pi || 0; popOpen = false; if (dark(d.paper) && S.pen.color === INKS[0]) S.pen.color = "#ffffff"; app.innerHTML = "";
@@ -1769,25 +1718,23 @@
             $("#pt").onclick = () => { $("#ps").classList.toggle("off") }; $("#ps").addEventListener("transitionend", () => { if (!manual) { fit(); applyZoom() } });
             if (innerWidth <= 720) $("#ps").classList.add("off");
             $("#mr").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); menu(r.right - 180, r.bottom + 4, [["Add page", "plus", () => pageOp("add", curPage)], ["Duplicate page", "copy", () => pageOp("dup", curPage)], ["Delete page", "trash", () => pageOp("del", curPage), 1], ["Paper template\u2026", "file", paperDlg], ["Input settings", "edit", openInput], ["Export as PDF", "file", exportPdf], ["Back up this notebook", "download", backupDoc]]) };
-            buildTools(); buildPages(); recoverAudio(d); rgProbe(); const DK = $("#desk"); if (pi) setTimeout(() => { const g = $$(".pg")[pi]; g && g.scrollIntoView() }, 60); DK.ondragover = e => { if ([...e.dataTransfer.types].includes("Files")) e.preventDefault() }; DK.ondrop = e => { const f = [...e.dataTransfer.files].filter(x => x.type.startsWith("image/")); if (!f.length) return; e.preventDefault(); let pt = null; $$("#desk canvas:not(.ink-live)").forEach((c, i) => { const r = c.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { curPage = i; pt = [(e.clientX - r.left) / zoom, (e.clientY - r.top) / zoom] } }); addImages(f, pt) }; $("#desk").onscroll = () => { const dk = $("#desk"), m = dk.getBoundingClientRect().top + dk.clientHeight / 2; let i = 0; $$(".pg", dk).forEach((p, j) => { if (p.getBoundingClientRect().top <= m) i = j }); if (i !== curPage) { curPage = i; markThumb() } }
+            buildTools(); buildPages(); recoverAudio(d); rgProbe(); const DK = $("#desk"); if (pi) setTimeout(() => { const g = $$(".pg")[pi]; g && g.scrollIntoView() }, 60); DK.ondragover = e => { if ([...e.dataTransfer.types].includes("Files")) e.preventDefault() }; DK.ondrop = e => { const f = [...e.dataTransfer.files].filter(x => x.type.startsWith("image/")); if (!f.length) return; e.preventDefault(); let pt = null; $$("#desk canvas").forEach((c, i) => { const r = c.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { curPage = i; pt = [(e.clientX - r.left) / zoom, (e.clientY - r.top) / zoom] } }); addImages(f, pt) }; $("#desk").onscroll = () => { const dk = $("#desk"), m = dk.getBoundingClientRect().top + dk.clientHeight / 2; let i = 0; $$(".pg", dk).forEach((p, j) => { if (p.getBoundingClientRect().top <= m) i = j }); if (i !== curPage) { curPage = i; markThumb() } }
         }
         function fit() { const dk = $("#desk"); zoom = Math.max(.4, Math.min(1.5, (dk.clientWidth - 40) / PW)) }
         const setZoom = z => { manual = true; zoom = Math.max(.4, Math.min(3, z)); applyZoom() };
         function sizeCv(cv, pg) { const H = pg ? pgH(pg) : PH; cv.width = Math.round(PW * zoom * dpr()); cv.height = Math.round(H * zoom * dpr()); cv.style.width = PW * zoom + "px"; cv.style.height = H * zoom + "px" }
-        function applyZoom() { $$("#desk canvas:not(.ink-live)").forEach((cv, i) => { sizeCv(cv, doc.pages[i]); const live = cv.parentElement.querySelector(".ink-live"); if (live) { live.width = cv.width; live.height = cv.height; live.style.width = cv.style.width; live.style.height = cv.style.height } renderPage(cv, doc, doc.pages[i]) }) }
-        function redrawAll() { $$("#desk canvas:not(.ink-live)").forEach((cv, i) => { if (doc.pages[i] && doc.pages[i]._vis === false) return; renderPage(cv, doc, doc.pages[i]) }); thumbsSoon(); if (ZW.on) zwDraw() }
+        function applyZoom() { $$("#desk canvas").forEach((cv, i) => { sizeCv(cv, doc.pages[i]); renderPage(cv, doc, doc.pages[i]) }) }
+        function redrawAll() { $$("#desk canvas").forEach((cv, i) => renderPage(cv, doc, doc.pages[i])); thumbsSoon(); if (ZW.on) zwDraw() }
         /* toolbar */
-        function setTool(k) { if (k !== S.tool) { S.last = S.tool; S.tool = k } }
-        function swapTool() { const k = (S.last && S.last !== S.tool) ? S.last : (S.tool === "er" ? "pen" : "er"); PGN = null; if (k !== "lasso" && SEL) selClear(); S.last = S.tool; S.tool = k; popOpen = false; buildTools() }
         const TOOLS = [["pen", "pen", "Pen"], ["pencil", "pencil", "Pencil"], ["er", "eraser", "Eraser"], ["hl", "hl", "Highlighter"], ["text", "type", "Text"], ["lasso", "lasso", "Lasso"], ["shape", "shapes", "Shapes"], ["laser", "laser", "Laser pointer"]];
         const colOf = t => t === "pen" ? S.pen.color : t === "pencil" ? S.pencil.color : t === "shape" ? S.shape.color : t === "text" ? S.text.color : t === "hl" ? S.hl.color : t === "laser" ? S.laser.color : "transparent";
         function buildTools() {
             const tb = $("#tb"); tb.innerHTML = "";
             TOOLS.forEach(([k, i, l]) => {
                 const b = el(`<button class="${S.tool === k ? "on" : ""}" title="${l}" aria-label="${l}" aria-pressed="${S.tool === k}">${ic(i, 20)}<i style="background:${colOf(k)}"></i></button>`);
-                b.onclick = () => { PGN = null; if (k !== "lasso" && SEL) selClear(); if (S.tool === k) popOpen = k === "lasso" ? false : !popOpen; else { setTool(k); popOpen = k !== "lasso" } buildTools() }; tb.append(b)
+                b.onclick = () => { PGN = null; if (k !== "lasso" && SEL) selClear(); if (S.tool === k) popOpen = k === "lasso" ? false : !popOpen; else { S.tool = k; popOpen = k !== "lasso" } buildTools() }; tb.append(b)
             });
-            const swb = el(`<button title="Swap to previous tool (X)" aria-label="Swap to previous tool">${ic("swap", 20)}</button>`); swb.onclick = swapTool; tb.append(swb); const atb = el(`<button class="${S.inp.live ? "on" : ""}" title="Live handwriting to text: ${S.inp.live ? "on" : "off"}" aria-label="Live handwriting to text" aria-pressed="${!!S.inp.live}">${ic("atx", 20)}</button>`); atb.onclick = toggleAutoText; tb.append(atb); tb.append(el(`<span class="sep"></span>`)); const rb = el(`<button class="${R.on ? "on" : ""}" title="Ruler" aria-label="Ruler" aria-pressed="${R.on}">${ic("ruler", 20)}</button>`); rb.onclick = () => { R.on = !R.on; rulerUI(); buildTools() }; tb.append(rb); const pb = el(`<button class="${PR.on ? "on" : ""}" title="Protractor" aria-label="Protractor" aria-pressed="${PR.on}">${ic("protractor", 20)}</button>`); pb.onclick = () => { PR.on = !PR.on; protUI(); buildTools() }; tb.append(pb); const fb = el(`<button class="${ZW.on ? "on" : ""}" title="Handwriting focus" aria-label="Handwriting focus" aria-pressed="${ZW.on}">${ic("focus", 20)}</button>`); fb.onclick = () => zwToggle(); tb.append(fb); const ib = el(`<button title="Insert image" aria-label="Insert image">${ic("image", 20)}</button>`); ib.onclick = () => { const f = el(`<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>`); document.body.append(f); f.onchange = () => { addImages([...f.files]); f.remove() }; f.click() }; tb.append(ib); const mb = el(`<button class="${REC.on ? "on" : ""}" title="Audio recordings" aria-label="Audio recordings">${ic("mic", 20)}${REC.on ? '<i style="background:#e5484d"></i>' : ""}</button>`); mb.onclick = () => { RP = !RP; if (!RP) stopPlay(); recUI() }; tb.append(mb); const qb = el(`<button title="Insert equation" aria-label="Insert equation">${ic("sigma", 20)}</button>`); qb.onclick = () => eqDlg({ latex: "", ok: addEquation }); tb.append(qb);
+            tb.append(el(`<span class="sep"></span>`)); const rb = el(`<button class="${R.on ? "on" : ""}" title="Ruler" aria-label="Ruler" aria-pressed="${R.on}">${ic("ruler", 20)}</button>`); rb.onclick = () => { R.on = !R.on; rulerUI(); buildTools() }; tb.append(rb); const pb = el(`<button class="${PR.on ? "on" : ""}" title="Protractor" aria-label="Protractor" aria-pressed="${PR.on}">${ic("protractor", 20)}</button>`); pb.onclick = () => { PR.on = !PR.on; protUI(); buildTools() }; tb.append(pb); const fb = el(`<button class="${ZW.on ? "on" : ""}" title="Handwriting focus" aria-label="Handwriting focus" aria-pressed="${ZW.on}">${ic("focus", 20)}</button>`); fb.onclick = () => zwToggle(); tb.append(fb); const ib = el(`<button title="Insert image" aria-label="Insert image">${ic("image", 20)}</button>`); ib.onclick = () => { const f = el(`<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>`); document.body.append(f); f.onchange = () => { addImages([...f.files]); f.remove() }; f.click() }; tb.append(ib); const mb = el(`<button class="${REC.on ? "on" : ""}" title="Audio recordings" aria-label="Audio recordings">${ic("mic", 20)}${REC.on ? '<i style="background:#e5484d"></i>' : ""}</button>`); mb.onclick = () => { RP = !RP; if (!RP) stopPlay(); recUI() }; tb.append(mb); const qb = el(`<button title="Insert equation" aria-label="Insert equation">${ic("sigma", 20)}</button>`); qb.onclick = () => eqDlg({ latex: "", ok: addEquation }); tb.append(qb);
             const pp = $("#pp"); pp.innerHTML = ""; if (!popOpen) return; const pop = el(`<div class="pop"></div>`); pp.append(pop); const t = S.tool;
             const dots = (arr, cur, set) => {
                 const r = el(`<div class="r"></div>`); arr.forEach(c => { const d = el(`<span class="dot ${c === cur ? "on" : ""}" style="background:${c}" tabindex="0" aria-label="Color ${c}"></span>`); d.onclick = () => { set(c); buildTools() }; r.append(d) });
@@ -1796,19 +1743,19 @@
             const slider = (min, max, step, val, set, pv) => { const r = el(`<div class="r"><input type="range" min="${min}" max="${max}" step="${step}" value="${val}"><span class="dm" style="min-width:32px">${val}</span></div>`), i = $("input", r); i.oninput = () => { set(+i.value); $("span", r).textContent = i.value; pv && pv() }; return r };
             if (t === "pen") {
                 pop.append(el(`<h4>Pen style</h4>`)); const sg = el(`<div class="seg"></div>`);[["fountain", "Fountain"], ["ball", "Ballpoint"], ["brush", "Brush"]].forEach(([k, l]) => { const b = el(`<button class="${S.pen.style === k ? "on" : ""}">${l}</button>`); b.onclick = () => { S.pen.style = k; buildTools() }; sg.append(b) }); pop.append(sg);
-                pop.append(el(`<h4>Colors</h4>`), dots(INKS, S.pen.color, c => S.pen.color = c), el(`<h4>Thickness</h4>`), slider(.8, 10, .2, S.pen.size, v => S.pen.size = v), autoRow(), autoTextRow(), scribHint())
+                pop.append(el(`<h4>Colors</h4>`), dots(INKS, S.pen.color, c => S.pen.color = c), el(`<h4>Thickness</h4>`), slider(.8, 10, .2, S.pen.size, v => S.pen.size = v), autoRow())
             }
-            if (t === "text") pop.append(el(`<h4>Default color</h4>`), dots(INKS, S.text.color, c => S.text.color = c), el(`<h4>Default size</h4>`), slider(10, 64, 1, S.text.size, v => S.text.size = v), el(`<h4>Tap the page to type. Tap text to edit it.</h4>`), autoTextRow());
+            if (t === "text") pop.append(el(`<h4>Default color</h4>`), dots(INKS, S.text.color, c => S.text.color = c), el(`<h4>Default size</h4>`), slider(10, 64, 1, S.text.size, v => S.text.size = v), el(`<h4>Tap the page to type. Tap text to edit it.</h4>`));
             if (t === "shape") { pop.append(el(`<h4>Shape</h4>`)); const sg = el(`<div class="seg" style="flex-wrap:wrap"></div>`);[["line", "Line"], ["arrow", "Arrow"], ["rect", "Rectangle"], ["ellipse", "Ellipse"], ["tri", "Triangle"], ["diamond", "Diamond"], ["pentagon", "Pentagon"], ["star", "Star"], ["polygon", "Polygon"]].forEach(([k, l]) => { const b = el(`<button title="${l}" aria-label="${l}" style="width:60px;height:48px;flex:none;justify-content:center" class="${S.shape.kind === k ? "on" : ""}">${ic("sh_" + k, 28)}</button>`); b.onclick = () => { S.shape.kind = k; buildTools() }; sg.append(b) }); pop.append(sg, el(`<h4>Color</h4>`), dots(INKS, S.shape.color, c => S.shape.color = c), el(`<h4>Thickness</h4>`), slider(.8, 10, .2, S.shape.size, v => S.shape.size = v), snapRow()) }
-            if (t === "pencil") pop.append(el(`<h4>Colors</h4>`), dots(INKS, S.pencil.color, c => S.pencil.color = c), el(`<h4>Thickness</h4>`), slider(.6, 6, .2, S.pencil.size, v => S.pencil.size = v), autoRow(), autoTextRow(), scribHint());
+            if (t === "pencil") pop.append(el(`<h4>Colors</h4>`), dots(INKS, S.pencil.color, c => S.pencil.color = c), el(`<h4>Thickness</h4>`), slider(.6, 6, .2, S.pencil.size, v => S.pencil.size = v), autoRow());
             if (t === "hl") { pop.append(el(`<h4>Colors</h4>`), dots(HLS, S.hl.color, c => S.hl.color = c), el(`<h4>Thickness</h4>`), slider(2, 12, .5, S.hl.size, v => S.hl.size = v), el(`<h4>Opacity</h4>`), slider(.15, .8, .05, S.hl.alpha, v => S.hl.alpha = v)) }
-            if (t === "er") { pop.append(el(`<h4>Eraser mode</h4>`), (() => { const sg = el(`<div class="seg"></div>`);[["part", "Partial"], ["stroke", "Whole stroke"]].forEach(([k, l]) => { const b = el(`<button class="${(S.er.mode || "part") === k ? "on" : ""}">${l}</button>`); b.onclick = () => { S.er.mode = k; buildTools() }; sg.append(b) }); return sg })(), el(`<h4>Eraser size</h4>`), slider(6, 40, 1, S.er.size, v => S.er.size = v)) }
+            if (t === "er") { pop.append(el(`<h4>Eraser mode</h4>`), el(`<div class="seg"><button class="on">Erase what you touch</button></div>`), el(`<h4>Eraser size</h4>`), slider(6, 40, 1, S.er.size, v => S.er.size = v)) }
             if (t === "laser") pop.append(el(`<h4>Laser color</h4>`), dots(["#ef4444", "#2f7bf6", "#16a34a", "#f59e0b"], S.laser.color, c => S.laser.color = c), el(`<h4>Fades after a moment; nothing is saved.</h4>`))
         }
         /* pages + thumbnails */
         function buildPages() {
             const dk = $("#desk"); dk.innerHTML = ""; if (!manual) fit(); if (IO) IO.disconnect(); IO = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => { const p = e.target._pg; if (!p) return; p._vis = e.isIntersecting; if (e.isIntersecting) renderPage(e.target, doc, p) }), { root: $("#desk"), rootMargin: "800px 0px" }) : null;
-            doc.pages.forEach(pg => { const w = el(`<div class="pg"><canvas></canvas></div>`), cv = $("canvas", w); cv.dataset.ed = 1; cv._pg = pg; sizeCv(cv, pg); if (IO) IO.observe(cv); else pg._vis = true; if (!IO || pg.bg) renderPage(cv, doc, pg); attach(cv, pg); dk.append(w) }); buildThumbs()
+            doc.pages.forEach(pg => { const w = el(`<div class="pg"><canvas></canvas></div>`), cv = $("canvas", w); cv.dataset.ed = 1; cv._pg = pg; sizeCv(cv, pg); if (pg.bg) { if (IO) IO.observe(cv); else pg._vis = true } renderPage(cv, doc, pg); attach(cv, pg); dk.append(w) }); buildThumbs()
         }
         function buildThumbs() {
             const ps = $("#ps"); ps.innerHTML = ""; const ab = el(`<button style="width:100%;justify-content:center;margin-bottom:8px">${ic("plus", 16)}<span>Add page</span></button>`); ab.onclick = () => pageOp("add", doc.pages.length - 1); ps.append(ab);
@@ -1821,7 +1768,7 @@
             })
         }
         const markThumb = () => $$(".th").forEach((t, i) => t.classList.toggle("on", i === curPage));
-        function thumbsSoon() { clearTimeout(thT); thT = setTimeout(function run() { if (performance.now() - lastMv < 1500) { thT = setTimeout(run, 700); return } if (!doc || !$("#ps")) return; $$(".th").forEach((t, i) => { if (doc.pages[i]) t.replaceChild(thumb(doc, doc.pages[i], 96), $("canvas", t)) }) }, 1500) }
+        function thumbsSoon() { clearTimeout(thT); thT = setTimeout(() => { if (!doc || !$("#ps")) return; $$(".th").forEach((t, i) => { if (doc.pages[i]) t.replaceChild(thumb(doc, doc.pages[i], 96), $("canvas", t)) }) }, 300) }
         async function pageOp(a, i) {
             const p = doc.pages;
             if (a === "add") p.splice(i + 1, 0, { id: uid(), strokes: [], ...(p[i] && p[i].bg ? { h: p[i].h } : {}) }); if (a === "dup") p.splice(i + 1, 0, JSON.parse(JSON.stringify({ ...p[i], id: uid() })));
@@ -1830,198 +1777,29 @@
             curPage = Math.min(a === "add" || a === "dup" ? i + 1 : i, p.length - 1); undo = []; redo = []; buildPages(); schedule()
         }
         /* ink */
-        /* Beautiful handwriting: live smoothing + optional Claude-powered rewrite (English and Chinese) */
-        function smoothPts(P) {
-            if (P.length < 6) return P; const R = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const l = R[R.length - 1]; if (Math.hypot(P[i][0] - l[0], P[i][1] - l[1]) >= 1.5) R.push(P[i]) } R.push(P[P.length - 1]); const n = R.length; if (n < 7) return P;
-            const fx = new Array(n).fill(false); fx[0] = fx[n - 1] = true;
-            for (let i = 3; i < n - 3; i++) { const a = R[i - 3], b = R[i], c = R[i + 3], x1 = b[0] - a[0], y1 = b[1] - a[1], x2 = c[0] - b[0], y2 = c[1] - b[1], m = Math.hypot(x1, y1) * Math.hypot(x2, y2); if (m > 0 && (x1 * x2 + y1 * y2) / m < .5) fx[i] = true }
-            let X = R.map(q => q[0]), Y = R.map(q => q[1]), Z = R.map(q => q[2]);
-            for (let k = 0; k < 4; k++) { const X2 = X.slice(), Y2 = Y.slice(), Z2 = Z.slice(); for (let i = 1; i < n - 1; i++) { Z2[i] = (Z[i - 1] + 2 * Z[i] + Z[i + 1]) / 4; if (fx[i]) continue; X2[i] = (X[i - 1] + 2 * X[i] + X[i + 1]) / 4; Y2[i] = (Y[i - 1] + 2 * Y[i] + Y[i + 1]) / 4 } X = X2; Y = Y2; Z = Z2 }
-            return R.map((q, i) => [X[i], Y[i], Z[i], q[3], q[4], q[5]])
-        }
-        let BZ = false;
-        /* Fast handwriting service: sends stroke coordinates (not images) to Google's handwriting recognizer; opt-in */
-        async function gRecognize(ss) {
-            const L = S.inp.lang || "auto", info = ss.map(s => ({ s, b: sbox([s]) })); info.forEach(i => i.cy = (i.b[1] + i.b[3]) / 2);
-            const lines = []; for (const it of info.slice().sort((p, q) => p.cy - q.cy)) { const ln = lines[lines.length - 1]; if (ln) { const h = ln.y2 - ln.y1, c = (ln.y1 + ln.y2) / 2; if (it.cy - c <= Math.max(.6 * h, 26)) { ln.items.push(it); ln.y1 = Math.min(ln.y1, it.b[1]); ln.y2 = Math.max(ln.y2, it.b[3]); continue } } lines.push({ items: [it], y1: it.b[1], y2: it.b[3] }) }
-            const itc = { en: "en", zh_CN: "zh", zh_TW: "zh-hant" };
-            const ask = async (items, lang) => {
-                const t0 = items[0].s.pts[0][3] || 0, x1 = Math.min(...items.map(i => i.b[0])), y1 = Math.min(...items.map(i => i.b[1])), x2 = Math.max(...items.map(i => i.b[2])), y2 = Math.max(...items.map(i => i.b[3]));
-                const ink = items.map(({ s }) => { const xs = [], ys = [], ts = []; s.pts.forEach((q, k) => { xs.push(Math.round(q[0] - x1)); ys.push(Math.round(q[1] - y1)); ts.push(Math.max(0, Math.round((q[3] || k * 8) - t0))) }); return [xs, ys, ts] });
-                const body = JSON.stringify({ options: "enable_pre_space", requests: [{ writing_guide: { writing_area_width: Math.max(50, Math.round(x2 - x1)), writing_area_height: Math.max(50, Math.round(y2 - y1)) }, pre_context: "", max_num_results: 1, max_completions: 0, language: lang, ink }] });
-                const eps = [[`https://inputtools.google.com/request?itc=${itc[lang]}-t-i0-handwrit&app=demopage`, "application/json"], ["https://www.google.com/inputtools/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8", "text/plain"]]; let err = "network";
-                for (const [u, ct] of eps) { try { const r = await fetch(u, { method: "POST", headers: { "Content-Type": ct }, body }); if (!r.ok) { err = "HTTP " + r.status; continue } const j = await r.json(); if (j[0] !== "SUCCESS") { err = "service said " + j[0]; continue } return String((j[1] && j[1][0] && j[1][0][1] && j[1][0][1][0]) || "").trim() } catch (e) { err = e && e.name === "TypeError" ? "blocked by the browser or offline" : String(e && e.message || e) } }
-                throw new Error(err)
-            };
-            const pick = async items => {
-                if (L === "en") return ask(items, "en"); if (L === "zh") return ask(items, "zh_CN"); if (L === "zht") return ask(items, "zh_TW");
-                let e1 = null, e2 = null; const [a, b] = await Promise.all([ask(items, "en").catch(e => { e1 = e; return "" }), ask(items, "zh_CN").catch(e => { e2 = e; return "" })]); if (e1 && e2) throw e1; const cj = (b.match(/[\u3400-\u9fff]/g) || []).length, tot = b.replace(/\s/g, "").length || 1; return cj / tot >= .6 ? b : (a || b)
-            };
-            const out = await Promise.all(lines.map(ln => { ln.items.sort((p, q) => ss.indexOf(p.s) - ss.indexOf(q.s)); return pick(ln.items) })); return out.filter(Boolean).join("\n")
-        }
-
-        function autoTextRow() { const r = el(`<label style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px"><span>Live handwriting to text</span><input type="checkbox" ${S.inp.live ? "checked" : ""} style="width:auto"></label>`); $("input", r).onchange = async e => { const want = e.target.checked; if (want !== !!S.inp.live) await toggleAutoText(); e.target.checked = !!S.inp.live }; return r }
-        function consentDlg(msg, ok) { const d = el(`<dialog style="width:min(420px,94vw)"><h2 style="margin:0 0 8px;font-size:18px">Auto handwriting to text</h2><p class="dm" style="margin:0 0 12px"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-k="n">Not now</button><button type="button" class="pri" data-k="y">Use fast service</button></div></dialog>`); $("p", d).textContent = msg; d.onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k === "n") d.close(); if (k === "y") { d.close(); ok() } }; d.onclose = () => d.remove(); document.body.append(d); d.showModal() }
-        const saveInp = () => { try { localStorage.setItem("inkpad-inp", JSON.stringify(S.inp)) } catch (e) { } };
-        const LV = { q: [], t: 0, t2: 0, pg: null, txt: "", ss: [], ver: 0 };
-        function liveHide() { clearTimeout(LV.t); clearTimeout(LV.t2); const b = $("#lvbar"); if (b) b.remove() }
-        function liveCancel() { LV.q = []; LV.ss = []; LV.txt = ""; LV.ver++; liveHide() }
-        function liveBar(state, msg) {
-            let b = $("#lvbar"); if (!b) { b = el(`<div id="lvbar" role="status" style="position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:92vw;display:flex;gap:8px;align-items:center;background:var(--pop);border:1px solid var(--line);box-shadow:var(--sh);padding:8px 8px 8px 14px;border-radius:12px;z-index:60"><span class="lvt" style="font-size:15px;white-space:pre-wrap;max-height:30vh;overflow:auto"></span><span class="lvb" style="display:flex;gap:6px"></span></div>`); document.body.append(b) }
-            $(".lvt", b).textContent = msg; const bb = $(".lvb", b); bb.textContent = ""; const add = (l, fn, pri) => { const x = el(`<button type="button"${pri ? ' class="pri"' : ""} style="padding:5px 10px"></button>`); x.textContent = l; x.onclick = fn; bb.append(x) };
-            if (state === "ok") { add("Insert now", liveCommit, 1); add("Keep ink", liveCancel) }
-            else if (state === "setup") { add("Use fast service", () => consentDlg("Live handwriting needs a handwriting reader. The fast handwriting service sends your pen strokes (coordinates, not images) to Google to be read. You can change this later in More \u2192 Input settings.", () => { S.inp.fastEngine = true; saveInp(); liveRead() }), 1); add("Close", liveCancel) }
-            else if (state === "err") { add("Retry", liveRead, 1); add("Close", liveCancel) }
-        }
-        let FB = false;
-        async function readInk(ss) {
-            let err = ""; if (S.inp.fastEngine && !FB) { try { return { v: await gRecognize(ss) } } catch (e) { err = (e && e.message) || "network"; if (/blocked|Failed to fetch/i.test(err)) FB = true } }
-            const f = await rgProbe(); if (f) { const { blob } = await selPNG(ss); const r = await f("This image contains handwriting that may be English, Chinese (Simplified or Traditional), or a mix of both. Transcribe it exactly as written, in its original language and script. Keep line breaks and punctuation. Do not translate and do not correct anything. Output ONLY the transcription with no commentary. If you cannot read it, output nothing.", { images: blob }); return { v: String(r.text || "").replace(/^```\w*\n?|\n?```$/g, "").trim() } }
-            return { v: "", err: err || (FB ? "blocked" : "no-engine") }
-        }
-        function liveAdd(pg, s) { if (!S.inp.live) return; if (LV.pg !== pg) LV.q = []; LV.pg = pg; LV.q.push(s); LV.ver++; clearTimeout(LV.t); clearTimeout(LV.t2); liveBar("busy", "Reading\u2026"); LV.t = setTimeout(liveRead, S.inp.fastEngine ? 350 : 1200) }
-        async function liveRead() {
-            const pg = LV.pg; if (!pg) return; const ss = LV.q.filter(x => pg.strokes.includes(x)); if (!ss.length) { liveHide(); return } const v = LV.ver; liveBar("busy", "Reading\u2026");
-            let r; try { r = await readInk(ss) } catch (e) { r = { v: "", err: String(e && e.message || e) } }
-            if (v !== LV.ver) return;
-            if (r.v) { LV.txt = r.v; LV.ss = ss; liveBar("ok", r.v); clearTimeout(LV.t2); LV.t2 = setTimeout(liveCommit, 2000) }
-            else if (r.err === "no-engine") liveBar("setup", "Live handwriting needs a handwriting reader.");
-            else if (r.err) liveBar("err", "This page can\u2019t reach a handwriting reader here (" + r.err + "). Open the Inkpad page inside Claude, or open Inkpad.html in Chrome or Safari with internet on.");
-            else liveBar("err", "Couldn\u2019t read that yet. Keep writing.")
-        }
-        function liveCommit() {
-            clearTimeout(LV.t2); const pg = LV.pg, v = LV.txt; if (!pg || !v) return; const ss = LV.ss.filter(x => pg.strokes.includes(x)); if (!ss.length) { liveCancel(); return }
-            const box = sbox(ss), from = pg.strokes.slice(), lines = v.split("\n").length, size = Math.round(Math.max(16, Math.min(44, (box[3] - box[1]) / lines / 1.3 || 24))), o = mkRecogText("text", v, box[0] + 6, box[1] + 4, Math.max(200, box[2] - box[0] + 60), size, ss[0].color); textFix(o);
-            pg.strokes = pg.strokes.filter(x => !ss.includes(x)); pg.strokes.push(o); const act = { t: "swap", page: pg.id, from, to: pg.strokes.slice() }; push(act); if (SEL) selClear(); redrawAll(); LV.q = []; LV.ss = []; LV.txt = ""; LV.ver++; liveHide(); undoToast("Converted to text", act)
-        }
-        async function testFast() { const t = toast("Testing the handwriting service\u2026"); try { const st = { tool: "pen", pts: Array.from({ length: 12 }, (_, i) => [50, 50 + i * 4, .5, i * 10, 0, 0]) }, v = await gRecognize([st]); t.remove(); const x = toast("The handwriting service is reachable" + (v ? " (it read \u201c" + v + "\u201d)" : "")); setTimeout(() => x.remove(), 3500) } catch (e) { t.remove(); const x = toast("Can\u2019t reach the handwriting service (" + ((e && e.message) || "network") + ")"); setTimeout(() => x.remove(), 6000) } }
-        async function toggleAutoText() {
-            const I = S.inp; I.live = !I.live; liveCancel(); if (I.live) { setTool("pen"); popOpen = false; PGN = null; if (SEL) selClear() }
-            saveInp(); buildTools(); const t = toast(I.live ? "Live handwriting is on. Write with the Pen: the text appears at the bottom as you write, then replaces your ink after a short pause." : "Live handwriting is off"); setTimeout(() => t.remove(), I.live ? 6000 : 1500)
-        }
-        async function beautifyInk(ss, pg, auto, font) {
-            ss = ss.filter(s => s.tool !== "text" && s.tool !== "image" && s.pts && s.pts.length); if (!ss.length || BZ) return;
-            const fast = !!S.inp.fastEngine; let f = fast ? null : await rgProbe();
-            if (!fast && !f) { if (!auto) { const tt = toast("Handwriting to text needs Claude or the fast handwriting service. Turn on the fast service in More \u2192 Input settings."); setTimeout(() => tt.remove(), 5000) } else if (!AB.warned) { AB.warned = true; flash("Auto handwriting to text needs Claude or the fast service (Input settings)") } return }
-            BZ = true; const t = toast("Reading handwriting\u2026"), warn = m => { const n = Date.now(); if (!auto || n - (AB.w || 0) > 8000) { AB.w = n; flash(m) } };
-            try {
-                let v = "", box = sbox(ss);
-                if (fast) { try { v = await gRecognize(ss); AB.err = "" } catch (e) { v = ""; AB.err = (e && e.message) || ""; f = await rgProbe() } }
-                if (!v && f) { const { blob, box: b2 } = await selPNG(ss); box = b2; const r = await f("This image contains handwriting that may be English, Chinese (Simplified or Traditional), or a mix of both. Transcribe it exactly as written, in its original language and script. Keep line breaks and punctuation. Do not translate and do not correct anything. Output ONLY the transcription with no commentary. If you cannot read it, output nothing.", { images: blob }); v = String(r.text || "").replace(/^```\w*\n?|\n?```$/g, "").trim() }
-                if (!v) { warn(fast && !f ? "Couldn\u2019t reach the handwriting service" + (AB.err ? " (" + AB.err + ")" : "") : "Couldn\u2019t read that handwriting"); return }
-                if (font !== "sans") await Promise.race([Promise.all([document.fonts.load("22px Caveat", v), document.fonts.load('22px "Ma Shan Zheng"', v)]), new Promise(r => setTimeout(r, 1200))]).catch(() => { });
-                const live = ss.filter(s => pg.strokes.includes(s)); if (!live.length) return;
-                const from = pg.strokes.slice(), lines = v.split("\n").length, size = Math.round(Math.max(16, Math.min(44, (box[3] - box[1]) / lines / 1.3 || 24))), o = mkRecogText("text", v, box[0] + 6, box[1] + 4, Math.max(200, box[2] - box[0] + 60), size, live[0].color);
-                o.font = font || "hand"; textFix(o); pg.strokes = pg.strokes.filter(s => !live.includes(s)); pg.strokes.push(o);
-                const act = { t: "swap", page: pg.id, from, to: pg.strokes.slice() }; push(act); if (SEL) selClear(); redrawAll(); undoToast(font === "sans" ? "Converted to text" : "Handwriting beautified", act)
-            }
-            catch (e) { warn("Couldn\u2019t convert that handwriting") } finally { BZ = false; t.remove() }
-        }
-        const AB = { q: [], t: 0, pg: null, warned: false };
-        function autoBeautyAdd(pg, s) {
-            if (S.inp.live || (!S.inp.autoBeautify && !S.inp.autoText)) return; if (AB.pg !== pg) AB.q = []; AB.pg = pg; AB.q.push(s); clearTimeout(AB.t);
-            const run = () => { const ss = AB.q.filter(x => pg.strokes.includes(x)); if (BZ) { AB.q = ss; AB.t = setTimeout(run, 800); return } AB.q = []; if (ss.length >= 2) beautifyInk(ss, pg, true, S.inp.autoText ? "sans" : "hand") }; AB.t = setTimeout(run, 1600)
-        }
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (typeof doc !== "undefined" && doc) redrawAll() });
-        const touches = new Map(); let penDown = false, penUp = 0, pinch = null, penSeen = false;
-        /* Apple Pencil / stylus helpers */
-        const tilt = e => { let x = e.tiltX || 0, y = e.tiltY || 0; if (!x && !y && e.pointerType === "pen" && typeof e.altitudeAngle === "number" && e.altitudeAngle < 1.5) { const k = Math.tan(Math.PI / 2 - e.altitudeAngle), az = e.azimuthAngle || 0; if (isFinite(k)) { x = Math.round(Math.atan(k * Math.cos(az)) * 57.3); y = Math.round(Math.atan(k * Math.sin(az)) * 57.3) } } return [x, y] };
-        const HV = { d: null, at(x, y, w) { if (!this.d) { this.d = document.createElement("div"); this.d.id = "hv"; document.body.append(this.d) } const s = this.d.style; s.width = s.height = w + "px"; s.transform = `translate(${x - w / 2}px,${y - w / 2}px)` }, hide() { if (this.d) { this.d.remove(); this.d = null } } };
-        const TG = { t0: 0, max: 0, moved: 0, o: new Map(), dx: new Map(), dy: new Map() };
-        const flash = m => { const t = toast(m); setTimeout(() => t.remove(), 700) };
-        function tapGesture(n) { if (!doc || TE) return; if (n === 2) { if (undo.length) { doUndo(); flash("Undo") } } else if (n >= 3) { if (redo.length) { doRedo(); flash("Redo") } } }
-        const scribHint = () => el(S.inp.scribble ? `<h4 style="text-transform:none">Scribble over writing with the pen to erase it.</h4>` : `<div></div>`);
-        function undoToast(msg, act) { $("#utoast")?.remove(); const t = el(`<div id="utoast" role="status" style="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--pop);border:1px solid var(--line);box-shadow:var(--sh);padding:8px 8px 8px 16px;border-radius:12px;z-index:70"><span></span><button class="pri" style="padding:5px 12px">Undo</button></div>`); $("span", t).textContent = msg; $("button", t).onclick = () => { if (undo[undo.length - 1] === act) doUndo(); t.remove() }; document.body.append(t); setTimeout(() => t.remove(), 4500) }
-        /* Tilt shading: a leaning Pencil lays down a wider, lighter band, drawn as one filled ribbon so overlaps never darken. */
-        function tiltInk(c, s) {
-            const p0 = s.pts; if (p0.length < 3) return false; const p = [p0[0]]; let acc = 0; for (let i = 1; i < p0.length; i++) { acc += Math.hypot(p0[i][0] - p0[i - 1][0], p0[i][1] - p0[i - 1][1]); if (acc >= 2) { p.push(p0[i]); acc = 0 } } const lp = p0[p0.length - 1]; if (p[p.length - 1] !== lp) p.push(lp); const n = p.length; if (n < 3) return false;
-            const tl = q => Math.min(1, Math.hypot(q[4] || 0, q[5] || 0) / 65), W = q => s.size * (.7 + q[2] * .5) * (1 + tl(q) * 3.2) / 2, D = [], Lf = [], Rt = []; let al = 0;
-            for (let i = 0; i < n; i++) { const a = p[Math.max(0, i - 2)], b = p[Math.min(n - 1, i + 2)]; let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; D.push([dx, dy]); const w = W(p[i]); al += (.5 + p[i][2] * .45) * (1 - .5 * tl(p[i])); Lf.push([p[i][0] - dy * w, p[i][1] + dx * w]); Rt.push([p[i][0] + dy * w, p[i][1] - dx * w]) }
-            const poly = [...Lf], cap = (i, sg) => { const q = p[i], w = W(q), nx = -D[i][1], ny = D[i][0]; for (let k = 1; k < 8; k++) { const f = k * Math.PI / 8, cf = Math.cos(f), sf = Math.sin(f) * sg; poly.push([q[0] + w * (cf * nx + sf * D[i][0]), q[1] + w * (cf * ny + sf * D[i][1])]) } };
-            cap(n - 1, 1); for (let i = n - 1; i >= 0; i--)poly.push(Rt[i]);
-            const st = p[0], w0 = W(st), nx0 = -D[0][1], ny0 = D[0][0]; for (let k = 1; k < 8; k++) { const f = Math.PI - k * Math.PI / 8, cf = Math.cos(f), sf = Math.sin(f); poly.push([st[0] + w0 * (cf * nx0 - sf * D[0][0]), st[1] + w0 * (cf * ny0 - sf * D[0][1])]) }
-            c.globalAlpha = Math.max(.15, al / n); c.beginPath(); poly.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill(); return true
-        }
-        /* Scribble to erase: a fast zig-zag or looping scratch over existing ink removes it. */
-        function scribbleErase(page, cur) {
-            const P = cur.pts; if (P.length < 14) return 0; const dt = P[P.length - 1][3] - P[0][3]; if (dt > 4000) return 0;
-            const q = [P[0]]; for (let i = 1; i < P.length; i++) { const l = q[q.length - 1]; if (Math.hypot(P[i][0] - l[0], P[i][1] - l[1]) >= 2.5) q.push(P[i]) } const n = q.length; if (n < 12) return 0;
-            let mx = 0, my = 0, L = 0; for (let i = 0; i < n; i++) { mx += q[i][0]; my += q[i][1]; if (i) L += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]) } mx /= n; my /= n;
-            let sxx = 0, syy = 0, sxy = 0; q.forEach(a => { const x = a[0] - mx, y = a[1] - my; sxx += x * x; syy += y * y; sxy += x * y }); const th = .5 * Math.atan2(2 * sxy, sxx - syy), cs = Math.cos(th), sn = Math.sin(th);
-            let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9, x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
-            const u = q.map(a => { const x = a[0] - mx, y = a[1] - my, U = x * cs + y * sn, V = -x * sn + y * cs; u0 = Math.min(u0, U); u1 = Math.max(u1, U); v0 = Math.min(v0, V); v1 = Math.max(v1, V); x1 = Math.min(x1, a[0]); y1 = Math.min(y1, a[1]); x2 = Math.max(x2, a[0]); y2 = Math.max(y2, a[1]); return U }), ue = u1 - u0, ve = v1 - v0;
-            if (ue < 24 || L < ue * 2.5) return 0;
-            const thr = Math.max(6, .1 * ue); let dir = 0, hi = u[0], lo = u[0], rev = 0;
-            for (const v of u) { if (v > hi) hi = v; if (v < lo) lo = v; if (dir <= 0 && v - lo > thr) { if (dir === -1) rev++; dir = 1; hi = v; lo = v } else if (dir >= 0 && hi - v > thr) { if (dir === 1) rev++; dir = -1; hi = v; lo = v } }
-            if (!(rev >= 4 || (rev === 3 && ve <= .8 * ue) || (rev === 2 && ve <= .6 * ue))) return 0;
-            const pad = Math.max(14, cur.size * 4), X1 = x1 - pad, Y1 = y1 - pad, X2 = x2 + pad, Y2 = y2 + pad;
-            const hit = page.strokes.filter(s => s.tool !== "image" && !s.locked && s.pts && s.pts.length && s.pts.filter(a => a[0] >= X1 && a[0] <= X2 && a[1] >= Y1 && a[1] <= Y2).length >= .45 * s.pts.length);
-            if (!hit.length) return 0;
-            const from = page.strokes.slice(); page.strokes = page.strokes.filter(s => !hit.includes(s)); const act = { t: "swap", page: page.id, from, to: page.strokes.slice() }; push(act); if (SEL) selClear();
-            undoToast(`Scribble erased ${hit.length} ${hit.length > 1 ? "strokes" : "stroke"}`, act); return hit.length
-        }
-
+        const touches = new Map(); let penDown = false, penUp = 0, pinch = null;
         function attach(cv, page) {
-            let cur = null, er = null, raf = 0, lz = null, drawId = -1, ls = null, lastP = null, liveN = 0;
-            /* Keep the committed page bitmap untouched while drawing. Repainting every saved
-               stroke on every pointer frame caused handwriting latency on dense pages. */
-            let liveCv = null, liveCtx = null, rc = null, rcT = 0;
-            const ensureLive = () => { if (liveCv) return; liveCv = document.createElement("canvas"); liveCv.className = "ink-live"; liveCv.width = cv.width; liveCv.height = cv.height; liveCv.style.width = cv.style.width; liveCv.style.height = cv.style.height; cv.parentElement.append(liveCv); liveCtx = liveCv.getContext("2d") };
-            const rect = () => { const n = performance.now(); if (!rc || n - rcT > 400) { rc = cv.getBoundingClientRect(); rcT = n } return rc };
-            const clearLive = () => { if (!liveCtx) return; liveCtx.setTransform(1, 0, 0, 1, 0, 0); liveCtx.clearRect(0, 0, liveCv.width, liveCv.height); liveN = 0 };
-            /* Paint only points that arrived since the previous animation frame. The old
-               implementation cleared the overlay and redrew the whole growing stroke on
-               every frame, making long strokes progressively slower. */
-            const drawLiveIncremental = () => {
-                if (!cur) return;
-                liveCtx.setTransform(liveCv.width / PW, 0, 0, liveCv.height / pgH(page), 0, 0);
-                const p = cur.pts || [], n = p.length; if (!n) return;
-                const st = cur.style || "fountain";
-                if (cur.tool === "hl") {
-                    liveCtx.save(); liveCtx.lineCap = liveCtx.lineJoin = "round"; liveCtx.strokeStyle = cur.color; liveCtx.globalAlpha = cur.alpha ?? .35; liveCtx.globalCompositeOperation = "multiply"; liveCtx.lineWidth = cur.size * 4;
-                    if (liveN === 0) { liveCtx.beginPath(); liveCtx.arc(p[0][0], p[0][1], liveCtx.lineWidth / 2, 0, Math.PI * 2); liveCtx.fillStyle = cur.color; liveCtx.fill() }
-                    if (n > Math.max(1, liveN)) { liveCtx.beginPath(); const from = Math.max(1, liveN); liveCtx.moveTo(p[from - 1][0], p[from - 1][1]); for (let i = from; i < n; i++)liveCtx.lineTo(p[i][0], p[i][1]); liveCtx.stroke() } liveCtx.restore(); liveN = n; return;
-                }
-                if (cur.tool === "pen" && st !== "pencil") {
-                    const w = q => st === "ball" ? cur.size : st === "brush" ? cur.size * (.25 + (q ?? .5) * 2) : cur.size * (.45 + (q ?? .5) * 1.1);
-                    liveCtx.save(); liveCtx.lineCap = liveCtx.lineJoin = "round"; liveCtx.strokeStyle = liveCtx.fillStyle = cur.color;
-                    if (liveN === 0) { liveCtx.beginPath(); liveCtx.arc(p[0][0], p[0][1], w(p[0][2]) / 2, 0, Math.PI * 2); liveCtx.fill() }
-                    for (let i = Math.max(1, liveN); i < n; i++) { const a = p[i - 1], b = p[i], m0 = i > 1 ? [(p[i - 2][0] + a[0]) / 2, (p[i - 2][1] + a[1]) / 2] : a, m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; liveCtx.lineWidth = w((a[2] + b[2]) / 2); liveCtx.beginPath(); liveCtx.moveTo(m0[0], m0[1]); liveCtx.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); liveCtx.stroke() }
-                    liveCtx.restore(); liveN = n; return;
-                }
-                /* Pencil and shapes are previewed on the overlay too; only the new pencil
-                   segment is painted. The committed page is rendered once at pointer-up. */
-                if (cur.tool === "pen" && st === "pencil") {
-                    liveCtx.save(); liveCtx.lineCap = liveCtx.lineJoin = "round"; liveCtx.strokeStyle = cur.color; liveCtx.globalAlpha = .82;
-                    if (liveN === 0) { liveCtx.beginPath(); liveCtx.arc(p[0][0], p[0][1], cur.size / 2, 0, Math.PI * 2); liveCtx.fillStyle = cur.color; liveCtx.fill() }
-                    for (let i = Math.max(1, liveN); i < n; i++) { const a = p[i - 1], b = p[i]; liveCtx.lineWidth = cur.size * (.8 + ((a[2] + b[2]) / 2) * .5); liveCtx.beginPath(); liveCtx.moveTo(a[0], a[1]); liveCtx.lineTo(b[0], b[1]); liveCtx.stroke() } liveCtx.restore(); liveN = n; return;
-                }
-                if (cur.tool === "shape") { drawStroke(liveCtx, cur); liveN = n }
-            };
+            let cur = null, er = null, raf = 0, lz = null, drawId = -1, ls = null, lastP = null;
             const holdSnap = () => { if (!cur || cur.tool !== "pen" || !S.inp.auto || cur.pts.length < 8) return; const sh = recognize(cur.pts, cur.color, cur.size); if (sh) { sh.snapped = true; cur = sh; kick() } };
             const textDown = p => { const hit = [...page.strokes].reverse().find(s => s.tool === "text" && p[0] >= s.x - 4 && p[0] <= s.x + s.w + 4 && p[1] >= s.y - 4 && p[1] <= s.y + textH(s) + 4); if (hit) editText(page, hit, false, cv); else editText(page, mkText(p), true, cv) };
             const lassoDown = p => { if (SEL && SEL.page === page && !selStrokes().every(s => s.locked) && p[0] > SEL.box[0] && p[0] < SEL.box[2] && p[1] > SEL.box[1] && p[1] < SEL.box[3]) ls = { m: 1, x: p[0], y: p[1], dx: 0, dy: 0 }; else { if (SEL) selClear(); ls = { m: 0 }; LP = { pg: page, pts: [[p[0], p[1]]] } } kick() };
             const lassoEnd = () => { const poly = LP && LP.pts; LP = null; if (poly && Math.hypot(poly[poly.length - 1][0] - poly[0][0], poly[poly.length - 1][1] - poly[0][1]) < 6 && poly.length < 8) { const h = hitObj(page, poly[0]); if (h) { SEL = { page, ids: [h.id], box: sbox([h]) }; selBar() } kick(); return } if (!poly || poly.length < 4) { kick(); return } const ss = page.strokes.filter(s => s.pts.filter(q => pip(q[0], q[1], poly)).length >= .6 * s.pts.length); if (ss.length) { SEL = { page, ids: ss.map(s => s.id), box: sbox(ss) }; selBar() } kick() };
             const gate = e => {
-                if (e.pointerType === "pen") { penDown = true; penSeen = true; return e.button <= 0 || e.button === 2 || e.button === 5 || (e.buttons & 34) > 0 } if (e.pointerType !== "touch") return e.button <= 0; if (Math.max(e.width || 0, e.height || 0) > 120) return false;
-                if (penDown || performance.now() - penUp < 350) return false; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (touches.size === 1) { TG.t0 = performance.now(); TG.max = 1; TG.moved = 0; TG.o.clear(); TG.dx.clear(); TG.dy.clear() } else TG.max = Math.max(TG.max, touches.size); TG.o.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId);
+                if (e.pointerType === "pen") { penDown = true; return e.button <= 0 } if (e.pointerType !== "touch") return e.button <= 0;
+                if (penDown || performance.now() - penUp < 350) return false; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId);
                 if (touches.size >= 2) { cur = null; er = null; lz = null; drawId = -1; kick(); if (S.inp.fingerNav) { const a = [...touches.values()]; pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, z: zoom, cx: (a[0].x + a[1].x) / 2, cy: (a[0].y + a[1].y) / 2 } } return false }
-                if (S.inp.fingerDraw && !S.inp.stylusOnly && !(S.inp.pencilFirst && penSeen)) { drawId = e.pointerId; return true } return false
+                if (S.inp.fingerDraw && !S.inp.stylusOnly) { drawId = e.pointerId; return true } return false
             };
             const nav = e => {
-                const o = touches.get(e.pointerId); if (!o) return false; const n = { x: e.clientX, y: e.clientY }, D = $("#desk"); touches.set(e.pointerId, n); { const o0 = TG.o.get(e.pointerId); if (o0) { TG.moved = Math.max(TG.moved, Math.hypot(n.x - o0[0], n.y - o0[1])); TG.dx.set(e.pointerId, n.x - o0[0]); TG.dy.set(e.pointerId, n.y - o0[1]) } }
-                if (touches.size >= 3) return true; if (touches.size >= 2 && pinch && S.inp.fingerNav) { const a = [...touches.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), cx = (a[0].x + a[1].x) / 2, cy = (a[0].y + a[1].y) / 2; setZoom(pinch.z * d / pinch.d); D.scrollLeft -= cx - pinch.cx; D.scrollTop -= cy - pinch.cy; pinch.cx = cx; pinch.cy = cy; return true }
+                const o = touches.get(e.pointerId); if (!o) return false; const n = { x: e.clientX, y: e.clientY }, D = $("#desk"); touches.set(e.pointerId, n);
+                if (touches.size >= 2 && pinch && S.inp.fingerNav) { const a = [...touches.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), cx = (a[0].x + a[1].x) / 2, cy = (a[0].y + a[1].y) / 2; setZoom(pinch.z * d / pinch.d); D.scrollLeft -= cx - pinch.cx; D.scrollTop -= cy - pinch.cy; pinch.cx = cx; pinch.cy = cy; return true }
                 if (e.pointerId === drawId) return false; if (S.inp.fingerNav && touches.size === 1) { D.scrollLeft -= n.x - o.x; D.scrollTop -= n.y - o.y } return true
             };
-            const release = e => { if (e.pointerType === "pen") { penDown = false; penUp = performance.now() } if (e.pointerType === "touch") { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; if (e.pointerId === drawId) drawId = -1; if (!touches.size && TG.max >= 2 && S.inp.tapUndo) { const m = TG.max, dt = performance.now() - TG.t0, dx = [...TG.dx.values()], dy = [...TG.dy.values()], ax = dx.reduce((a, b) => a + b, 0) / (dx.length || 1), ay = dy.reduce((a, b) => a + b, 0) / (dy.length || 1); TG.max = 0; if (TG.moved < 14 && dt < 800) tapGesture(m); else if (m >= 3 && Math.abs(ax) >= 60 && Math.abs(ay) < Math.abs(ax) * .6 && dt < 1500) tapGesture(ax < 0 ? 2 : 3) } } };
-            const pos = e => { const r = rect(), I = S.inp, pr = e.pointerType === "mouse" || !I.pressure ? .5 : Math.pow(e.pressure || .5, I.curve); let X = e.clientX, Y = e.clientY; if (RL && RL.f) { const q = RL.f(X, Y); X = q[0]; Y = q[1] } else if (RL) { const v = [X - R.cx, Y - R.cy], t = v[0] * RL.d[0] + v[1] * RL.d[1]; X = R.cx + RL.d[0] * t + RL.n[0] * RL.o; Y = R.cy + RL.d[1] * t + RL.n[1] * RL.o } const K = cv._k; return [(K ? K.ox : 0) + (X - r.left) / (K ? K.sx : zoom), (K ? K.oy : 0) + (Y - r.top) / (K ? K.sy : zoom), pr, Math.round(e.timeStamp), ...tilt(e)] };
+            const release = e => { if (e.pointerType === "pen") { penDown = false; penUp = performance.now() } if (e.pointerType === "touch") { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; if (e.pointerId === drawId) drawId = -1 } };
+            const pos = e => { const r = cv.getBoundingClientRect(), I = S.inp, pr = e.pointerType === "mouse" || !I.pressure ? .5 : Math.pow(e.pressure || .5, I.curve); let X = e.clientX, Y = e.clientY; if (RL && RL.f) { const q = RL.f(X, Y); X = q[0]; Y = q[1] } else if (RL) { const v = [X - R.cx, Y - R.cy], t = v[0] * RL.d[0] + v[1] * RL.d[1]; X = R.cx + RL.d[0] * t + RL.n[0] * RL.o; Y = R.cy + RL.d[1] * t + RL.n[1] * RL.o } const K = cv._k; return [(K ? K.ox : 0) + (X - r.left) / (K ? K.sx : zoom), (K ? K.oy : 0) + (Y - r.top) / (K ? K.sy : zoom), pr, Math.round(e.timeStamp), e.tiltX || 0, e.tiltY || 0] };
             const frame = () => {
-                raf = 0; let c;
-                if (cur) { if (cur.tool === "shape") { clearLive(); liveCtx.setTransform(liveCv.width / PW, 0, 0, liveCv.height / pgH(page), 0, 0); drawStroke(liveCtx, cur); liveN = cur.pts?.length || 0 } else drawLiveIncremental(); c = liveCtx }
-                else if (er) { c = cv._render ? cv._render() : renderPage(cv, doc, page) }
-                else { c = liveCtx }
-                if (lz) {
-                    if (!c) c = liveCtx; liveCtx.setTransform(liveCv.width / PW, 0, 0, liveCv.height / pgH(page), 0, 0); const n = performance.now(); lz.pts = lz.pts.filter(q => n - q[2] < 1200); if (lz.pts.length) {
+                raf = 0; const c = cv._render ? cv._render(cur) : renderPage(cv, doc, page, cur); if (lz) {
+                    const n = performance.now(); lz.pts = lz.pts.filter(q => n - q[2] < 1200); if (lz.pts.length) {
                         c.save(); c.lineCap = "round"; c.strokeStyle = lz.color; for (let i = 1; i < lz.pts.length; i++) { c.globalAlpha = Math.max(0, 1 - (n - lz.pts[i][2]) / 1200); c.lineWidth = 6; c.beginPath(); c.moveTo(lz.pts[i - 1][0], lz.pts[i - 1][1]); c.lineTo(lz.pts[i][0], lz.pts[i][1]); c.stroke() }
                         const h = lz.pts[lz.pts.length - 1]; c.globalAlpha = .9; c.fillStyle = lz.color; c.beginPath(); c.arc(h[0], h[1], 7, 0, 6.3); c.fill(); c.restore(); kick()
                     } else if (!lz.down) lz = null
@@ -2033,16 +1811,16 @@
                 let ch = false; const out = []; for (const s of page.strokes) {
                     if (s.tool === "image") { out.push(s); continue } if (s.tool === "text") { if (p[0] > s.x - 4 && p[0] < s.x + s.w + 4 && p[1] > s.y - 4 && p[1] < s.y + textH(s) + 4) { ch = true; continue } out.push(s); continue }
                     const rr = r + (s.tool === "hl" ? s.size * 2 : s.size / 2); if (!s.pts.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < rr)) { out.push(s); continue }
-                    ch = true; if (S.er.mode === "stroke") continue; const base = s.tool === "shape" ? { tool: "pen", style: "ball", size: s.size * 1.3, color: s.color } : { tool: s.tool, style: s.style, size: s.size, color: s.color, alpha: s.alpha, tl: s.tl }; let run = []; const flush = () => { if (run.length > 1) out.push({ ...base, id: uid(), pts: run }); run = [] };
+                    ch = true; const base = s.tool === "shape" ? { tool: "pen", style: "ball", size: s.size * 1.3, color: s.color } : { tool: s.tool, style: s.style, size: s.size, color: s.color, alpha: s.alpha }; let run = []; const flush = () => { if (run.length > 1) out.push({ ...base, id: uid(), pts: run }); run = [] };
                     for (const q of s.pts) { if (Math.hypot(q[0] - p[0], q[1] - p[1]) < rr) flush(); else run.push(q) } flush()
                 }
                 if (ch) { page.strokes = out; kick() }
             };
             cv.addEventListener("pointerdown", e => {
-                if (!gate(e)) return; ensureLive(); rc = null; if (cv._k && !/^(pen|pencil|hl|er)$/.test(S.tool)) { zwToolMsg(); return } cv.setPointerCapture(e.pointerId); e.preventDefault(); popOpen && (popOpen = false, buildTools()); RLset(e); const pb = e.pointerType === "pen" && (e.button === 5 || e.button === 2 || (e.buttons & 34) > 0); if (pb) RL = null; const p = pos(e), t = pb ? "er" : S.tool; if (ZW.on && !cv._k && ZW.page === page) { const nr = (x, y) => Math.hypot(p[0] - x, p[1] - y) < 18 / zoom; if (nr(ZW.x + ZW.w, ZW.y + ZW.h)) { ls = { zr: 1 }; kick(); return } if (nr(ZW.x, ZW.y)) { ls = { zm: 1, dx: p[0] - ZW.x, dy: p[1] - ZW.y }; kick(); return } } const rh = SEL && SEL.page === page ? rotAt(p) : null; if (rh) { ls = { ro: rh }; kick(); return } const hh = SEL && SEL.page === page && !selStrokes().every(s => s.locked) ? handleAt(p) : null; if (hh) { const sl = selStrokes(); ls = { rz: hh, tx: 1, ty: 1, txt: sl.length === 1 && sl[0].tool === "text" ? sl[0] : null }; kick(); return } if (SEL && t !== "lasso") selClear();
+                if (!gate(e)) return; if (cv._k && !/^(pen|pencil|hl|er)$/.test(S.tool)) { zwToolMsg(); return } cv.setPointerCapture(e.pointerId); e.preventDefault(); popOpen && (popOpen = false, buildTools()); RLset(e); const p = pos(e), t = S.tool; if (ZW.on && !cv._k && ZW.page === page) { const nr = (x, y) => Math.hypot(p[0] - x, p[1] - y) < 18 / zoom; if (nr(ZW.x + ZW.w, ZW.y + ZW.h)) { ls = { zr: 1 }; kick(); return } if (nr(ZW.x, ZW.y)) { ls = { zm: 1, dx: p[0] - ZW.x, dy: p[1] - ZW.y }; kick(); return } } const rh = SEL && SEL.page === page ? rotAt(p) : null; if (rh) { ls = { ro: rh }; kick(); return } const hh = SEL && SEL.page === page && !selStrokes().every(s => s.locked) ? handleAt(p) : null; if (hh) { const sl = selStrokes(); ls = { rz: hh, tx: 1, ty: 1, txt: sl.length === 1 && sl[0].tool === "text" ? sl[0] : null }; kick(); return } if (SEL && t !== "lasso") selClear();
                 if (t === "shape" && S.shape.kind === "polygon") { polyClick(p, page); kick(); return } if (t === "lasso") { lassoDown(p); return } if (t === "text") { textDown(p); return } if (t === "er") { er = { snap: page.strokes.slice() }; eraseAt(p); return }
                 if (t === "laser") { lz = { color: S.laser.color, down: true, pts: [[p[0], p[1], performance.now()]] }; kick(); return }
-                clearLive(); cur = PRray ? mkRay(p, cv) : t === "shape" ? mkShape(p) : t === "pen" ? { id: uid(), tool: "pen", style: S.pen.style, color: S.pen.color, size: S.pen.size, pts: [p] } : t === "pencil" ? { id: uid(), tool: "pen", style: "pencil", color: S.pencil.color, size: S.pencil.size, pts: [p], tl: S.inp.tilt && e.pointerType === "pen" ? 1 : 0 } : { id: uid(), tool: "hl", color: S.hl.color, size: S.hl.size, alpha: S.hl.alpha, pts: [p] }; kick()
+                cur = PRray ? mkRay(p, cv) : t === "shape" ? mkShape(p) : t === "pen" ? { id: uid(), tool: "pen", style: S.pen.style, color: S.pen.color, size: S.pen.size, pts: [p] } : t === "pencil" ? { id: uid(), tool: "pen", style: "pencil", color: S.pencil.color, size: S.pencil.size, pts: [p] } : { id: uid(), tool: "hl", color: S.hl.color, size: S.hl.size, alpha: S.hl.alpha, pts: [p] }; kick()
             });
             cv.addEventListener("pointermove", e => {
                 if (e.pointerType === "touch" && nav(e)) return;
@@ -2050,20 +1828,15 @@
                 if (!cur && !er && !(lz && lz.down)) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
                 for (const ev of evs.length ? evs : [e]) {
                     const p = pos(ev); if (er) { eraseAt(p); continue } if (lz) { lz.pts.push([p[0], p[1], performance.now()]); continue }
-                    if (cur.tool === "shape") { if (cur.snapped) continue; cur.x2 = p[0]; cur.y2 = p[1]; if (cur.gen) cur.v = polyOf(cur.gen, cur.x1, cur.y1, p[0], p[1]); if (cur.ray) angBadge(ev, rayFix(cur)); else if (cur.kind === "line" || cur.kind === "arrow") angBadge(ev, lineFix(cur, S.shape.snap)); continue } const l = cur.pts[cur.pts.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < .6) continue; lastMv = performance.now(); clearTimeout(holdT); holdT = setTimeout(holdSnap, 520); lastP = p; cur.pts.push([l[0] + (p[0] - l[0]) * .65, l[1] + (p[1] - l[1]) * .65, l[2] + (p[2] - l[2]) * .45, p[3], p[4], p[5]])
+                    if (cur.tool === "shape") { if (cur.snapped) continue; cur.x2 = p[0]; cur.y2 = p[1]; if (cur.gen) cur.v = polyOf(cur.gen, cur.x1, cur.y1, p[0], p[1]); if (cur.ray) angBadge(ev, rayFix(cur)); else if (cur.kind === "line" || cur.kind === "arrow") angBadge(ev, lineFix(cur, S.shape.snap)); continue } const l = cur.pts[cur.pts.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < .2) continue; lastMv = performance.now(); clearTimeout(holdT); holdT = setTimeout(holdSnap, 520); lastP = p; cur.pts.push([l[0] + (p[0] - l[0]) * .65, l[1] + (p[1] - l[1]) * .65, l[2] + (p[2] - l[2]) * .45, p[3], p[4], p[5]])
                 } kick()
             });
             const end = e => {
                 if (e) release(e); RL = null; PRray = null; $("#angbadge")?.remove(); clearTimeout(holdT); if (ls) { const L = ls; ls = null; if (L.zr || L.zm) { zwDraw(); kick(); return } if (L.ro) { if (L.r0 !== undefined) push({ t: "edm", page: page.id, list: [{ id: L.ro.id, old: { rot: L.r0 }, nw: { rot: L.ro.rot } }] }) } else if (L.rz) { if (L.txt) { if (L.o) push({ t: "edm", page: page.id, list: [{ id: L.txt.id, old: { x: L.o.x, w: L.o.w }, nw: { x: L.txt.x, w: L.txt.w } }] }) } else if (L.tx !== 1 || L.ty !== 1) push({ t: "scl", page: page.id, ids: SEL.ids.slice(), ox: L.rz.ax, oy: L.rz.ay, fx: L.tx, fy: L.ty }) } else if (L.m) { if (L.dx || L.dy) push({ t: "mv", page: page.id, ids: SEL.ids.slice(), dx: L.dx, dy: L.dy }) } else lassoEnd(); kick(); return } if (lz) { lz.down = false; kick(); return }
                 if (er) { if (page.strokes.length !== er.snap.length || page.strokes.some((s, i) => s !== er.snap[i])) push({ t: "swap", page: page.id, from: er.snap, to: page.strokes.slice() }); er = null; return }
-                if (!cur) { clearLive(); return } if (cur.tool === "pen" && S.inp.scribble && e && e.type === "pointerup" && scribbleErase(page, cur)) { cur = null; kick(); return } if (cur.tool === "shape") { if (Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) < 4) { cur = null; kick(); return } if (cur.ray) { const tt = toast("Angle: " + cur.deg + "\u00b0"); setTimeout(() => tt.remove(), 3500); delete cur.ray; delete cur.deg } cur.pts = outline(cur) } else if (S.inp.auto && cur.tool === "pen" && e && performance.now() - lastMv > 450 && cur.pts.length > 8) { const sh = recognize(cur.pts, cur.color, cur.size); if (sh) { sh.pts = outline(sh); cur = sh } } if (cur.tool === "pen" && S.inp.smooth) cur.pts = smoothPts(cur.pts); cur.pts = cur.pts.map(q => [+q[0].toFixed(1), +q[1].toFixed(1), +q[2].toFixed(2), q[3], q[4], q[5]]); page.strokes.push(cur); push({ t: "add", page: page.id, stroke: cur }); if (cur.tool === "pen" && !cv._k) { liveAdd(page, cur); autoBeautyAdd(page, cur) } if (cv._commit) cv._commit(cur); if (cur.tool === "shape" && !cv._k) selPick(page, [cur]); const dn = cur; cur = null; clearLive(); if (!cv._k) { if (dn && (dn.tool === "pen" || dn.tool === "hl") && !dn.kind) { const c2 = cv.getContext("2d"); c2.setTransform(cv.width / PW, 0, 0, cv.height / pgH(page), 0, 0); drawStroke(c2, dn) } else renderPage(cv, doc, page) } kick()
+                if (!cur) return; if (cur.tool === "shape") { if (Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) < 4) { cur = null; kick(); return } if (cur.ray) { const tt = toast("Angle: " + cur.deg + "\u00b0"); setTimeout(() => tt.remove(), 3500); delete cur.ray; delete cur.deg } cur.pts = outline(cur) } else if (S.inp.auto && cur.tool === "pen" && e && performance.now() - lastMv > 450 && cur.pts.length > 8) { const sh = recognize(cur.pts, cur.color, cur.size); if (sh) { sh.pts = outline(sh); cur = sh } } cur.pts = cur.pts.map(q => [+q[0].toFixed(1), +q[1].toFixed(1), +q[2].toFixed(2), q[3], q[4], q[5]]); page.strokes.push(cur); push({ t: "add", page: page.id, stroke: cur }); if (cv._commit) cv._commit(cur); if (cur.tool === "shape" && !cv._k) selPick(page, [cur]); cur = null; kick()
             };
             cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
-            const hov = e => {
-                const t = (e.buttons & 32) ? "er" : S.tool; if (!S.inp.hover || (e.pointerType !== "pen" && !(e.pointerType === "mouse" && t === "er")) || !/^(pen|pencil|hl|er)$/.test(t) || (e.buttons && t !== "er")) { HV.hide(); return }
-                const sc = cv._k ? cv._k.sx : zoom, dia = t === "er" ? S.er.size * zoom * 2 : t === "hl" ? S.hl.size * 4 * sc : Math.max(5, (t === "pen" ? S.pen.size : S.pencil.size) * sc); HV.at(e.clientX, e.clientY, dia)
-            };
-            cv.addEventListener("pointermove", hov); cv.addEventListener("pointerdown", hov);["pointerleave", "pointerup", "pointercancel"].forEach(k => cv.addEventListener(k, () => HV.hide())); cv.addEventListener("contextmenu", e => e.preventDefault());
             cv.addEventListener("wheel", e => { if (e.ctrlKey) { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.08 : .92)) } }, { passive: false })
         }
         function push(a) { stampRec(a); undo.push(a); redo = []; schedule(); thumbsSoon(); if (ZW.on) redrawAll() }
@@ -2078,22 +1851,22 @@
             if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return }
             if (PGN) { if (k === "enter" && PGN.pts.length >= 3) { e.preventDefault(); polyFinish(); return } if (k === "escape") { PGN = null; redrawAll(); return } } if (SEL) { if (k === "delete" || k === "backspace") { e.preventDefault(); selDel(); return } if (k === "escape") { selClear(); return } }
             if ((e.metaKey || e.ctrlKey) && SEL && k === "d") { e.preventDefault(); selDup(); return } if ((e.metaKey || e.ctrlKey) && SEL && k === "c") { selCopy(); return } if ((e.metaKey || e.ctrlKey) && k === "v" && CLIP.length) { e.preventDefault(); selPaste(); return }
-            if (e.metaKey || e.ctrlKey || e.altKey) return; if (k === "x") { swapTool(); return } const m = { p: "pen", e: "er", h: "hl", l: "laser" }[k]; if (m) { setTool(m); buildTools() }
+            if (e.metaKey || e.ctrlKey || e.altKey) return; const m = { p: "pen", e: "er", h: "hl", l: "laser" }[k]; if (m) { S.tool = m; buildTools() }
         });
         function openInput() {
-            const I = S.inp, keep = () => { try { localStorage.setItem("inkpad-inp", JSON.stringify(I)) } catch (e) { } }, d = el(`<dialog><h2 style="margin:0 0 6px;font-size:18px">Input settings</h2><div id="ib"></div><p class="dm" style="color:var(--mut);font-size:12px">Browsers have no native palm rejection. Inkpad ignores touches while the pen is down and for a moment after, but results depend on your device. Apple Pencil double-tap and squeeze can’t be read by web pages, so use the swap-tool button (or the X key) and two-finger tap instead.</p><div style="text-align:right;margin-top:12px"><button class="pri">Done</button></div></dialog>`); document.body.append(d);
+            const I = S.inp, keep = () => { try { localStorage.setItem("inkpad-inp", JSON.stringify(I)) } catch (e) { } }, d = el(`<dialog><h2 style="margin:0 0 6px;font-size:18px">Input settings</h2><div id="ib"></div><p class="dm" style="color:var(--mut);font-size:12px">Browsers have no native palm rejection. Inkpad ignores touches while the pen is down and for a moment after, but results depend on your device.</p><div style="text-align:right;margin-top:12px"><button class="pri">Done</button></div></dialog>`); document.body.append(d);
             const row = (l, k) => { const r = el(`<label style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;color:var(--text);font-size:14px"><span>${l}</span><input type="checkbox" ${I[k] ? "checked" : ""} style="width:auto"></label>`); $("input", r).onchange = e => { I[k] = e.target.checked; keep() }; return r };
-            const sec = t => { const x = el(`<div style="margin:14px 0 2px;font-size:12px;color:var(--mut);font-weight:600"></div>`); x.textContent = t; return x }; const lg = el(`<label style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:14px"><span>Handwriting language</span><select aria-label="Handwriting language"><option value="auto">Auto (English + 中文)</option><option value="en">English</option><option value="zh">中文 Simplified</option><option value="zht">中文 Traditional</option></select></label>`), lsel = $("select", lg); lsel.value = I.lang || "auto"; lsel.onchange = () => { I.lang = lsel.value; keep() }; $("#ib", d).append(row("Stylus only (fingers never draw)", "stylusOnly"), row("Finger drawing", "fingerDraw"), row("Finger pan and pinch-zoom", "fingerNav"), row("Pressure sensitivity", "pressure"), row("Snap shapes when you hold the pen", "auto"), sec("Apple Pencil and stylus"), row("Scribble to erase (scratch out writing)", "scribble"), row("Pencil tilt shading (lean the Pencil to shade)", "tilt"), row("Hover preview ring (Pencil hover on M2 iPad Pro or later)", "hover"), row("Pencil priority (once the Pencil is used, fingers only scroll and zoom)", "pencilFirst"), row("Two-finger tap undo, three-finger tap redo, three-finger swipe left or right", "tapUndo"), sec("Beautiful handwriting"), row("Live handwriting to text: shows the text as you write, then replaces your ink (uses the fast service or Claude)", "live"), row("Smooth my handwriting as I write (English and Chinese)", "smooth"), row("Auto-beautify when I pause: rewrite as neat handwriting (uses Claude)", "autoBeautify"), row("Slower cloud version: convert my ink after I pause (English and Chinese, uses Claude or Google)", "autoText"), row("Fast handwriting service: much quicker, also works in the standalone .html file (sends your strokes to Google)", "fastEngine"), lg, (() => { const b = el(`<button type="button" style="margin:6px 0">Test handwriting service</button>`); b.onclick = testFast; return b })());
+            $("#ib", d).append(row("Stylus only (fingers never draw)", "stylusOnly"), row("Finger drawing", "fingerDraw"), row("Finger pan and pinch-zoom", "fingerNav"), row("Pressure sensitivity", "pressure"), row("Snap shapes when you hold the pen", "auto"));
             const cr = el(`<label style="display:block;margin:10px 0;color:var(--text)">Pressure response (${I.curve})<input type="range" min=".5" max="2" step=".1" value="${I.curve}" style="width:100%"><span class="dm" style="color:var(--mut);font-size:12px">Lower is softer: light pressure gives wider lines.</span></label>`);
             $("input", cr).oninput = e => { I.curve = +e.target.value; cr.firstChild.textContent = `Pressure response (${I.curve})`; keep() }; $("#ib", d).append(cr);
-            $("button.pri", d).onclick = () => d.close(); const xb = el(`<button type="button" aria-label="Close" style="position:sticky;top:-14px;float:right;z-index:3;width:34px;height:34px;justify-content:center;font-size:20px;line-height:1;border-radius:50%;background:var(--hov);margin:-6px -6px 0 8px">\u2715</button>`); xb.onclick = () => d.close(); d.prepend(xb); d.onclick = e => { if (e.target === d) d.close() }; d.onclose = () => d.remove(); d.showModal()
+            $("button", d).onclick = () => d.close(); d.onclose = () => d.remove(); d.showModal()
         }
         addEventListener("beforeunload", e => { if (doc && dirty) { e.preventDefault(); e.returnValue = "" } });
         addEventListener("paste", e => { if (!doc || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const f = [...(e.clipboardData?.files || [])].filter(x => x.type.startsWith("image/")); if (f.length) { e.preventDefault(); addImages(f) } });
         /* autosave */
         const setSt = s => { if (statusEl) statusEl.textContent = s };
-        let dirty = false, firstDirty = 0; function schedule() { dirty = true; setSt("Saving…"); clearTimeout(saveT); if (!firstDirty) firstDirty = Date.now(); const w = Math.max(300, Math.min(2000, firstDirty + 8000 - Date.now())); saveT = setTimeout(function go() { if (performance.now() - lastMv < 1200) { saveT = setTimeout(go, 800); return } (window.requestIdleCallback ? requestIdleCallback(() => save(), { timeout: 3000 }) : save()) }, w) }
-        async function save() { firstDirty = 0; if (!doc) return; doc.modified = Date.now(); try { await putDoc(doc); dirty = false; setSt(db ? "Saved" : "Not saved to disk") } catch (e) { storageOK = false; setSt("Not saved") } }
+        let dirty = false; function schedule() { dirty = true; setSt("Saving…"); clearTimeout(saveT); saveT = setTimeout(save, 450) }
+        async function save() { if (!doc) return; doc.modified = Date.now(); try { await putDoc(doc); dirty = false; setSt(db ? "Saved" : "Not saved to disk") } catch (e) { storageOK = false; setSt("Not saved") } }
         addEventListener("pagehide", () => { if (doc) { clearTimeout(saveT); save() } }); document.addEventListener("visibilitychange", () => { if (document.hidden && doc) { clearTimeout(saveT); save() } });
         addEventListener("resize", () => { if (doc && !manual && $("#desk")) { fit(); applyZoom() } });
         openDB().then(syncInit).then(showLibrary);
